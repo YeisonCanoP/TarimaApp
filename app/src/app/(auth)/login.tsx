@@ -1,89 +1,83 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Boton } from '@/components/Boton';
+import { BotonVolver } from '@/components/BotonVolver';
 import { CampoTexto } from '@/components/CampoTexto';
+import { LogoTarima } from '@/components/LogoTarima';
+import { Pantalla } from '@/components/Pantalla';
 import { useAuth } from '@/hooks/useAuth';
 import { colores, espaciado, tipografia } from '@/theme';
 
 export default function Login() {
   const router = useRouter();
-  const { login, cargando, error } = useAuth();
+  const { login, cargando, error, setError } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+
+  const escribir = (setter: (v: string) => void) => (valor: string) => {
+    setError(null);
+    setter(valor);
+  };
 
   const puedeEnviar = email.trim().length > 0 && password.length > 0;
 
   return (
-    <KeyboardAvoidingView
-      style={estilos.contenedor}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
-        <Pressable onPress={() => router.back()} hitSlop={12}>
-          <Text style={estilos.volver}>← Volver</Text>
-        </Pressable>
+    <Pantalla scroll>
+      <BotonVolver />
 
-        <View style={estilos.encabezado}>
-          <Text style={tipografia.titulo}>Iniciar sesión</Text>
-          <Text style={tipografia.secundario}>Bienvenido de vuelta a Tarima</Text>
-        </View>
+      <View style={estilos.encabezado}>
+        <LogoTarima variante="marca" />
+        <Text style={tipografia.titulo}>Inicia sesión</Text>
+        <Text style={tipografia.secundario}>Qué bueno verte de vuelta</Text>
+      </View>
 
-        <View style={estilos.formulario}>
-          <CampoTexto
-            etiqueta="Correo"
-            value={email}
-            onChangeText={setEmail}
-            placeholder="tu@correo.com"
-            autoCapitalize="none"
-            keyboardType="email-address"
-            autoComplete="email"
-          />
-          <CampoTexto
-            etiqueta="Contraseña"
-            value={password}
-            onChangeText={setPassword}
-            placeholder="••••••••"
-            secureTextEntry
-          />
+      <View style={estilos.formulario}>
+        <CampoTexto
+          etiqueta="Correo"
+          value={email}
+          onChangeText={escribir(setEmail)}
+          placeholder="tu@correo.com"
+          autoCapitalize="none"
+          keyboardType="email-address"
+          autoComplete="email"
+        />
+        <CampoTexto
+          etiqueta="Contraseña"
+          value={password}
+          onChangeText={escribir(setPassword)}
+          placeholder="••••••••"
+          secureTextEntry
+          autoComplete="current-password"
+        />
 
-          {!!error && <Text style={estilos.error}>{error}</Text>}
+        {!!error && <Text style={estilos.error}>{error}</Text>}
 
-          <Boton
-            titulo="Entrar"
-            onPress={() => login(email, password)}
-            cargando={cargando}
-            deshabilitado={!puedeEnviar}
-          />
-        </View>
+        <Boton
+          titulo="Entrar"
+          onPress={() => login(email, password)}
+          cargando={cargando}
+          deshabilitado={!puedeEnviar}
+        />
+      </View>
 
-        <Pressable onPress={() => router.replace('/(auth)/registro')} hitSlop={8}>
-          <Text style={estilos.pie}>
-            ¿No tienes cuenta? <Text style={estilos.enlace}>Regístrate</Text>
-          </Text>
-        </Pressable>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      <Pressable
+        accessibilityRole="link"
+        onPress={() => router.replace('/(auth)/registro')}
+        style={estilos.pieBoton}>
+        <Text style={estilos.pie}>
+          ¿No tienes cuenta? <Text style={estilos.enlace}>Crea una</Text>
+        </Text>
+      </Pressable>
+    </Pantalla>
   );
 }
 
 const estilos = StyleSheet.create({
-  contenedor: {
-    flex: 1,
-    backgroundColor: colores.fondo,
-  },
-  contenido: {
-    flexGrow: 1,
-    padding: espaciado.l,
-    paddingTop: espaciado.xxl,
-    gap: espaciado.xl,
-  },
-  volver: {
-    ...tipografia.cuerpo,
-    color: colores.crema,
-  },
   encabezado: {
     gap: espaciado.s,
+    marginTop: espaciado.m,
   },
   formulario: {
     gap: espaciado.m,
@@ -92,6 +86,10 @@ const estilos = StyleSheet.create({
     ...tipografia.secundario,
     color: colores.error,
     textAlign: 'center',
+  },
+  pieBoton: {
+    minHeight: 44,
+    justifyContent: 'center',
   },
   pie: {
     ...tipografia.secundario,

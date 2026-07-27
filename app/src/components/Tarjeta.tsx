@@ -13,6 +13,8 @@ interface Props {
 export function Tarjeta({ children, onPress, seleccionada, style }: Props) {
   return (
     <Pressable
+      accessibilityRole={onPress ? 'button' : undefined}
+      accessibilityState={onPress ? { selected: !!seleccionada } : undefined}
       onPress={onPress}
       disabled={!onPress}
       style={({ pressed }) => [

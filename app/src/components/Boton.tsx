@@ -13,21 +13,32 @@ interface Props {
 
 export function Boton({ titulo, onPress, variante = 'primario', cargando, deshabilitado, style }: Props) {
   const esPrimario = variante === 'primario';
+  const inactivo = !!cargando || !!deshabilitado;
+
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled: inactivo, busy: !!cargando }}
       onPress={onPress}
-      disabled={cargando || deshabilitado}
+      disabled={inactivo}
       style={({ pressed }) => [
         estilos.base,
         esPrimario ? estilos.primario : estilos.secundario,
-        pressed && { backgroundColor: esPrimario ? colores.primarioClaro : colores.superficie },
-        (cargando || deshabilitado) && { opacity: 0.6 },
+        pressed && !inactivo && { backgroundColor: esPrimario ? colores.primarioClaro : colores.superficie },
+        deshabilitado && !cargando && estilos.deshabilitado,
         style,
       ]}>
       {cargando ? (
         <ActivityIndicator color={esPrimario ? colores.texto : colores.primario} />
       ) : (
-        <Text style={[tipografia.boton, !esPrimario && { color: colores.crema }]}>{titulo}</Text>
+        <Text
+          style={[
+            tipografia.boton,
+            !esPrimario && { color: colores.crema },
+            deshabilitado && { color: colores.textoSuave },
+          ]}>
+          {titulo}
+        </Text>
       )}
     </Pressable>
   );
@@ -36,6 +47,7 @@ export function Boton({ titulo, onPress, variante = 'primario', cargando, deshab
 const estilos = StyleSheet.create({
   base: {
     borderRadius: radios.pastilla,
+    minHeight: 50,
     paddingVertical: 14,
     paddingHorizontal: 24,
     alignItems: 'center',
@@ -48,5 +60,10 @@ const estilos = StyleSheet.create({
     backgroundColor: 'transparent',
     borderWidth: 1,
     borderColor: colores.crema,
+  },
+  deshabilitado: {
+    backgroundColor: colores.superficie,
+    borderWidth: 1,
+    borderColor: colores.borde,
   },
 });

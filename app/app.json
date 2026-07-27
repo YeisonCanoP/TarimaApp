@@ -7,9 +7,6 @@
     "icon": "./assets/images/icon.png",
     "scheme": "tarima",
     "userInterfaceStyle": "dark",
-    "ios": {
-      "icon": "./assets/expo.icon"
-    },
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#1E1610",
@@ -30,7 +27,7 @@
         {
           "backgroundColor": "#1E1610",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 120
         }
       ]
     ],

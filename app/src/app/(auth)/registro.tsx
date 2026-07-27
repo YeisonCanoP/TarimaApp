@@ -1,23 +1,29 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Boton } from '@/components/Boton';
+import { BotonVolver } from '@/components/BotonVolver';
 import { CampoTexto } from '@/components/CampoTexto';
 import { Chip } from '@/components/Chip';
+import { Pantalla } from '@/components/Pantalla';
 import { Tarjeta } from '@/components/Tarjeta';
 import { useAuth } from '@/hooks/useAuth';
-import { colores, espaciado, tipografia } from '@/theme';
+import { colores, espaciado, radios, tipografia } from '@/theme';
 import type { Rol, TipoArtista, TipoServicio } from '@/types';
 
-const ROLES: { rol: Rol; titulo: string; descripcion: string }[] = [
-  { rol: 'CLIENTE', titulo: 'Cliente', descripcion: 'Busca y contrata artistas para tus eventos' },
-  { rol: 'ARTISTA', titulo: 'Artista', descripcion: 'Consigue presentaciones y coordina tu logística' },
-  { rol: 'LOGISTICA', titulo: 'Logística', descripcion: 'Ofrece sonido, transporte o alquiler de equipos' },
+const ROLES: { rol: Rol; icono: keyof typeof Ionicons.glyphMap; titulo: string; descripcion: string }[] = [
+  { rol: 'CLIENTE', icono: 'calendar-outline', titulo: 'Cliente', descripcion: 'Busca y contrata artistas para tus eventos' },
+  { rol: 'ARTISTA', icono: 'musical-notes-outline', titulo: 'Artista', descripcion: 'Consigue toques y coordina tu logística' },
+  { rol: 'LOGISTICA', icono: 'build-outline', titulo: 'Logística', descripcion: 'Ofrece sonido, transporte o alquiler de equipos' },
 ];
 
 const TIPOS_ARTISTA: TipoArtista[] = ['SOLISTA', 'BANDA'];
 const TIPOS_SERVICIO: TipoServicio[] = ['SONIDO', 'TRANSPORTE', 'EQUIPOS'];
+
+const formatearMiles = (digitos: string) =>
+  digitos ? Number(digitos).toLocaleString('es-CO') : '';
 
 export default function Registro() {
   const router = useRouter();
@@ -35,22 +41,24 @@ export default function Registro() {
   const [tipoServicio, setTipoServicio] = useState<TipoServicio>('SONIDO');
   // Compartidos entre perfiles
   const [descripcion, setDescripcion] = useState('');
-  const [tarifa, setTarifa] = useState('');
+  const [tarifa, setTarifa] = useState(''); // solo dígitos; se muestra formateada
+
+  const escribir = (setter: (v: string) => void) => (valor: string) => {
+    setError(null);
+    setter(valor);
+  };
+
+  const rolElegido = ROLES.find((r) => r.rol === rol);
 
   const datosBasicosCompletos =
     !!rol && nombre.trim() && email.trim() && password.length >= 4 && ciudad.trim();
   const perfilCompleto =
     rol === 'CLIENTE' ||
-    (rol === 'ARTISTA' && generos.trim() && descripcion.trim() && tarifa.trim()) ||
-    (rol === 'LOGISTICA' && descripcion.trim() && tarifa.trim());
+    (rol === 'ARTISTA' && generos.trim() && descripcion.trim() && tarifa.length > 0) ||
+    (rol === 'LOGISTICA' && descripcion.trim() && tarifa.length > 0);
 
   const enviar = () => {
     if (!rol) return;
-    const tarifaNumero = Number(tarifa);
-    if (rol !== 'CLIENTE' && (Number.isNaN(tarifaNumero) || tarifaNumero < 0)) {
-      setError('La tarifa debe ser un número válido');
-      return;
-    }
     registrar({
       nombre: nombre.trim(),
       email,
@@ -62,74 +70,110 @@ export default function Registro() {
           tipo: tipoArtista,
           generos: generos.trim(),
           descripcion: descripcion.trim(),
-          tarifa_base: tarifaNumero,
+          tarifa_base: Number(tarifa),
         },
       }),
       ...(rol === 'LOGISTICA' && {
         perfil_logistica: {
           tipo_servicio: tipoServicio,
           descripcion: descripcion.trim(),
-          tarifa_base: tarifaNumero,
+          tarifa_base: Number(tarifa),
         },
       }),
     });
   };
 
   return (
-    <KeyboardAvoidingView
-      style={estilos.contenedor}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
-        <Pressable onPress={() => router.back()} hitSlop={12}>
-          <Text style={estilos.volver}>← Volver</Text>
-        </Pressable>
+    <Pantalla scroll>
+      <BotonVolver />
 
-        <View style={estilos.encabezado}>
-          <Text style={tipografia.titulo}>Crear cuenta</Text>
-          <Text style={tipografia.secundario}>¿Cómo vas a usar Tarima?</Text>
-        </View>
+      <View style={estilos.encabezado}>
+        <Text style={tipografia.titulo}>Crea tu cuenta</Text>
+        <Text style={tipografia.secundario}>
+          {rol ? 'Completa tus datos y listo' : '¿Cómo vas a usar Tarima?'}
+        </Text>
+      </View>
 
+      {!rol ? (
         <View style={estilos.roles}>
-          {ROLES.map(({ rol: r, titulo, descripcion: desc }) => (
-            <Tarjeta key={r} onPress={() => setRol(r)} seleccionada={rol === r}>
-              <Text style={estilos.rolTitulo}>{titulo}</Text>
-              <Text style={tipografia.secundario}>{desc}</Text>
+          {ROLES.map(({ rol: r, icono, titulo, descripcion: desc }) => (
+            <Tarjeta key={r} onPress={() => setRol(r)}>
+              <View style={estilos.rolFila}>
+                <View style={estilos.rolIcono}>
+                  <Ionicons name={icono} size={22} color={colores.acento} />
+                </View>
+                <View style={estilos.rolTexto}>
+                  <Text style={estilos.rolTitulo}>{titulo}</Text>
+                  <Text style={tipografia.secundario}>{desc}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={colores.textoSuave} />
+              </View>
             </Tarjeta>
           ))}
         </View>
+      ) : (
+        <>
+          {/* Rol elegido, colapsado: una fila con opción de cambiar */}
+          <Tarjeta seleccionada onPress={() => setRol(null)}>
+            <View style={estilos.rolFila}>
+              <View style={estilos.rolIcono}>
+                <Ionicons name={rolElegido!.icono} size={22} color={colores.acento} />
+              </View>
+              <View style={estilos.rolTexto}>
+                <Text style={estilos.rolTitulo}>{rolElegido!.titulo}</Text>
+              </View>
+              <Text style={estilos.cambiar}>Cambiar</Text>
+            </View>
+          </Tarjeta>
 
-        {!!rol && (
           <View style={estilos.formulario}>
-            <CampoTexto etiqueta="Nombre" value={nombre} onChangeText={setNombre} placeholder={rol === 'ARTISTA' ? 'Tu nombre artístico' : 'Tu nombre'} />
+            <CampoTexto
+              etiqueta="Nombre"
+              value={nombre}
+              onChangeText={escribir(setNombre)}
+              placeholder={rol === 'ARTISTA' ? 'Tu nombre artístico' : 'Tu nombre'}
+            />
             <CampoTexto
               etiqueta="Correo"
               value={email}
-              onChangeText={setEmail}
+              onChangeText={escribir(setEmail)}
               placeholder="tu@correo.com"
               autoCapitalize="none"
               keyboardType="email-address"
+              autoComplete="email"
             />
             <CampoTexto
               etiqueta="Contraseña"
               value={password}
-              onChangeText={setPassword}
+              onChangeText={escribir(setPassword)}
               placeholder="Mínimo 4 caracteres"
               secureTextEntry
+              autoComplete="new-password"
             />
-            <CampoTexto etiqueta="Ciudad" value={ciudad} onChangeText={setCiudad} placeholder="Medellín" />
+            <CampoTexto
+              etiqueta="Ciudad"
+              value={ciudad}
+              onChangeText={escribir(setCiudad)}
+              placeholder="Medellín"
+            />
 
             {rol === 'ARTISTA' && (
               <>
                 <Text style={estilos.etiquetaGrupo}>Tipo</Text>
                 <View style={estilos.chips}>
                   {TIPOS_ARTISTA.map((t) => (
-                    <Chip key={t} texto={t === 'SOLISTA' ? 'Solista' : 'Banda'} activo={tipoArtista === t} onPress={() => setTipoArtista(t)} />
+                    <Chip
+                      key={t}
+                      texto={t === 'SOLISTA' ? 'Solista' : 'Banda'}
+                      activo={tipoArtista === t}
+                      onPress={() => setTipoArtista(t)}
+                    />
                   ))}
                 </View>
                 <CampoTexto
                   etiqueta="Géneros musicales"
                   value={generos}
-                  onChangeText={setGeneros}
+                  onChangeText={escribir(setGeneros)}
                   placeholder="rock, pop, acústico"
                   autoCapitalize="none"
                 />
@@ -157,16 +201,19 @@ export default function Registro() {
                 <CampoTexto
                   etiqueta="Descripción"
                   value={descripcion}
-                  onChangeText={setDescripcion}
+                  onChangeText={escribir(setDescripcion)}
                   placeholder={rol === 'ARTISTA' ? 'Cuenta tu propuesta musical' : 'Describe tu servicio y experiencia'}
                   multiline
                   numberOfLines={3}
                 />
                 <CampoTexto
                   etiqueta="Tarifa base (COP)"
-                  value={tarifa}
-                  onChangeText={setTarifa}
-                  placeholder="450000"
+                  value={formatearMiles(tarifa)}
+                  onChangeText={(v) => {
+                    setError(null);
+                    setTarifa(v.replace(/\D/g, ''));
+                  }}
+                  placeholder="450.000"
                   keyboardType="numeric"
                 />
               </>
@@ -181,42 +228,52 @@ export default function Registro() {
               deshabilitado={!datosBasicosCompletos || !perfilCompleto}
             />
           </View>
-        )}
+        </>
+      )}
 
-        <Pressable onPress={() => router.replace('/(auth)/login')} hitSlop={8}>
-          <Text style={estilos.pie}>
-            ¿Ya tienes cuenta? <Text style={estilos.enlace}>Inicia sesión</Text>
-          </Text>
-        </Pressable>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      <Pressable
+        accessibilityRole="link"
+        onPress={() => router.replace('/(auth)/login')}
+        style={estilos.pieBoton}>
+        <Text style={estilos.pie}>
+          ¿Ya tienes cuenta? <Text style={estilos.enlace}>Inicia sesión</Text>
+        </Text>
+      </Pressable>
+    </Pantalla>
   );
 }
 
 const estilos = StyleSheet.create({
-  contenedor: {
-    flex: 1,
-    backgroundColor: colores.fondo,
-  },
-  contenido: {
-    flexGrow: 1,
-    padding: espaciado.l,
-    paddingTop: espaciado.xxl,
-    gap: espaciado.l,
-  },
-  volver: {
-    ...tipografia.cuerpo,
-    color: colores.crema,
-  },
   encabezado: {
     gap: espaciado.s,
   },
   roles: {
     gap: espaciado.m,
   },
+  rolFila: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espaciado.m,
+  },
+  rolIcono: {
+    width: 44,
+    height: 44,
+    borderRadius: radios.m,
+    backgroundColor: colores.fondo,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rolTexto: {
+    flex: 1,
+    gap: 2,
+  },
   rolTitulo: {
     ...tipografia.subtitulo,
-    marginBottom: espaciado.xs,
+  },
+  cambiar: {
+    ...tipografia.secundario,
+    color: colores.acento,
+    fontWeight: '600',
   },
   formulario: {
     gap: espaciado.m,
@@ -234,10 +291,13 @@ const estilos = StyleSheet.create({
     color: colores.error,
     textAlign: 'center',
   },
+  pieBoton: {
+    minHeight: 44,
+    justifyContent: 'center',
+  },
   pie: {
     ...tipografia.secundario,
     textAlign: 'center',
-    paddingBottom: espaciado.l,
   },
   enlace: {
     color: colores.acento,

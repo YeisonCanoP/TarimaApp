@@ -1,8 +1,10 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Boton } from '@/components/Boton';
+import { LogoTarima } from '@/components/LogoTarima';
+import { Pantalla } from '@/components/Pantalla';
 import { useSesion } from '@/context/sesion';
-import { colores, espaciado, tipografia } from '@/theme';
+import { espaciado, tipografia } from '@/theme';
 
 const SALUDO_POR_ROL = {
   CLIENTE: 'Encuentra el artista para tu evento',
@@ -16,20 +18,21 @@ export default function Home() {
   if (!usuario) return null;
 
   return (
-    <View style={estilos.contenedor}>
-      <Text style={tipografia.titulo}>Hola, {usuario.nombre.split(' ')[0]}</Text>
-      <Text style={tipografia.secundario}>{SALUDO_POR_ROL[usuario.rol]}</Text>
+    <Pantalla>
+      <LogoTarima variante="marca" />
+      <View style={estilos.centro}>
+        <Text style={tipografia.titulo}>Hola, {usuario.nombre}</Text>
+        <Text style={tipografia.secundario}>{SALUDO_POR_ROL[usuario.rol]}</Text>
+      </View>
       <Boton titulo="Cerrar sesión" variante="secundario" onPress={cerrarSesion} />
-    </View>
+    </Pantalla>
   );
 }
 
 const estilos = StyleSheet.create({
-  contenedor: {
+  centro: {
     flex: 1,
-    backgroundColor: colores.fondo,
-    padding: espaciado.l,
     justifyContent: 'center',
-    gap: espaciado.m,
+    gap: espaciado.s,
   },
 });

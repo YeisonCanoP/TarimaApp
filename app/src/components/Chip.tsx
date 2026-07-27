@@ -11,8 +11,11 @@ interface Props {
 export function Chip({ texto, activo, onPress }: Props) {
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: !!activo }}
       onPress={onPress}
       disabled={!onPress}
+      hitSlop={4}
       style={[estilos.chip, activo && estilos.activo]}>
       <Text style={[estilos.texto, activo && estilos.textoActivo]}>{texto}</Text>
     </Pressable>
@@ -26,7 +29,8 @@ const estilos = StyleSheet.create({
     borderColor: colores.borde,
     borderRadius: radios.pastilla,
     paddingHorizontal: espaciado.m,
-    paddingVertical: 6,
+    minHeight: 42,
+    justifyContent: 'center',
   },
   activo: {
     backgroundColor: colores.primario,
@@ -34,6 +38,7 @@ const estilos = StyleSheet.create({
   },
   texto: {
     ...tipografia.secundario,
+    fontSize: 15,
   },
   textoActivo: {
     color: colores.texto,
