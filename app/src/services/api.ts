@@ -1,0 +1,101 @@
+/**
+ * Única puerta de la app hacia el backend.
+ * La URL sale de EXPO_PUBLIC_API_URL (.env); en desarrollo local usa localhost.
+ */
+import type {
+  AccionSolicitud,
+  ArtistaResultado,
+  Evento,
+  LogisticaResultado,
+  PerfilArtista,
+  PerfilLogistica,
+  Rol,
+  Solicitud,
+  Usuario,
+} from '@/types';
+
+const BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000';
+
+/** Error de negocio del backend: { error: CODIGO, mensaje: texto para el usuario }. */
+export class ApiError extends Error {
+  codigo: string;
+
+  constructor(codigo: string, mensaje: string) {
+    super(mensaje);
+    this.codigo = codigo;
+  }
+}
+
+async function request<T>(ruta: string, init?: RequestInit): Promise<T> {
+  let respuesta: Response;
+  try {
+    respuesta = await fetch(`${BASE_URL}${ruta}`, {
+      ...init,
+      headers: { 'Content-Type': 'application/json', ...init?.headers },
+    });
+  } catch {
+    throw new ApiError('SIN_CONEXION', 'No se pudo conectar con el servidor');
+  }
+
+  if (!respuesta.ok) {
+    const cuerpo = await respuesta.json().catch(() => null);
+    if (cuerpo?.error && cuerpo?.mensaje) throw new ApiError(cuerpo.error, cuerpo.mensaje);
+    throw new ApiError('ERROR_DESCONOCIDO', 'Ocurrió un error inesperado');
+  }
+  return respuesta.json();
+}
+
+function conFiltros(ruta: string, filtros: Record<string, string | undefined>): string {
+  const params = new URLSearchParams();
+  for (const [clave, valor] of Object.entries(filtros)) {
+    if (valor) params.append(clave, valor);
+  }
+  const query = params.toString();
+  return query ? `${ruta}?${query}` : ruta;
+}
+
+export interface DatosRegistro {
+  email: string;
+  password: string;
+  nombre: string;
+  rol: Rol;
+  ciudad: string;
+  perfil_artista?: PerfilArtista;
+  perfil_logistica?: PerfilLogistica;
+}
+
+export const api = {
+  // Autenticación
+  registro: (datos: DatosRegistro) =>
+    request<Usuario>('/auth/registro', { method: 'POST', body: JSON.stringify(datos) }),
+  login: (email: string, password: string) =>
+    request<Usuario>('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }),
+
+  // Búsqueda
+  buscarArtistas: (filtros: { genero?: string; ciudad?: string; tipo?: string; q?: string }) =>
+    request<ArtistaResultado[]>(conFiltros('/artistas', filtros)),
+  buscarLogistica: (filtros: { tipo_servicio?: string; ciudad?: string; q?: string }) =>
+    request<LogisticaResultado[]>(conFiltros('/logistica', filtros)),
+  perfil: (usuarioId: number) => request<Usuario>(`/perfiles/${usuarioId}`),
+
+  // Eventos
+  crearEvento: (datos: Omit<Evento, 'id'>) =>
+    request<Evento>('/eventos', { method: 'POST', body: JSON.stringify(datos) }),
+  eventosDeCliente: (clienteId: number) => request<Evento[]>(`/eventos?cliente_id=${clienteId}`),
+
+  // Solicitudes
+  crearSolicitud: (datos: {
+    evento_id: number;
+    emisor_id: number;
+    receptor_id: number;
+    monto?: number;
+    mensaje?: string;
+  }) => request<Solicitud>('/solicitudes', { method: 'POST', body: JSON.stringify(datos) }),
+  solicitudesDeUsuario: (usuarioId: number) =>
+    request<Solicitud[]>(`/solicitudes?usuario_id=${usuarioId}`),
+  responderSolicitud: (solicitudId: number, usuarioId: number, accion: AccionSolicitud, monto?: number) =>
+    request<Solicitud>(`/solicitudes/${solicitudId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ usuario_id: usuarioId, accion, monto }),
+    }),
+};

@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.db
+
+# Node / Expo
+node_modules/
+.expo/
+dist/
+web-build/
+*.log
+
+# Entorno
+.env
+.env.local
+
+# SO / editor
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+
+# Claude local
+.claude/settings.local.json
