@@ -1,9 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { Boton } from '@/components/Boton';
 import { BotonVolver } from '@/components/BotonVolver';
 import { Chip } from '@/components/Chip';
 import { ResumenEstrellas } from '@/components/Estrellas';
@@ -23,8 +21,7 @@ const ETIQUETA_ROL: Record<Rol, string> = {
 };
 
 export default function MiPerfil() {
-  const { usuario, cerrarSesion } = useSesion();
-  const [confirmandoSalida, setConfirmandoSalida] = useState(false);
+  const { usuario } = useSesion();
   const { perfil, reseñas } = usePerfil(usuario?.id ?? 0);
 
   if (!usuario) return null;
@@ -73,26 +70,6 @@ export default function MiPerfil() {
 
       <ListaReseñas reseñas={reseñas} titulo="Lo que dicen de ti" />
 
-      {confirmandoSalida ? (
-        <View style={estilos.salida}>
-          <Text style={estilos.salidaTexto}>¿Seguro que quieres cerrar sesión?</Text>
-          <View style={estilos.salidaBotones}>
-            <Boton titulo="Sí, salir" onPress={cerrarSesion} style={estilos.salidaBoton} />
-            <Boton
-              titulo="Cancelar"
-              variante="secundario"
-              onPress={() => setConfirmandoSalida(false)}
-              style={estilos.salidaBoton}
-            />
-          </View>
-        </View>
-      ) : (
-        <Boton
-          titulo="Cerrar sesión"
-          variante="secundario"
-          onPress={() => setConfirmandoSalida(true)}
-        />
-      )}
     </Pantalla>
   );
 }
@@ -137,20 +114,5 @@ const estilos = StyleSheet.create({
     color: colores.acento,
     fontWeight: '700',
     marginTop: espaciado.s,
-  },
-  salida: {
-    gap: espaciado.s,
-  },
-  salidaTexto: {
-    ...tipografia.secundario,
-    color: colores.crema,
-    textAlign: 'center',
-  },
-  salidaBotones: {
-    flexDirection: 'row',
-    gap: espaciado.s,
-  },
-  salidaBoton: {
-    flex: 1,
   },
 });

@@ -16,9 +16,9 @@ import type { Rol, TipoArtista, TipoServicio } from '@/types';
 import { ETIQUETA_SERVICIO } from '@/utils/formato';
 
 const ROLES: { rol: Rol; icono: keyof typeof Ionicons.glyphMap; titulo: string; descripcion: string }[] = [
-  { rol: 'CLIENTE', icono: 'calendar-outline', titulo: 'Cliente', descripcion: 'Busca y contrata artistas para tus eventos' },
-  { rol: 'ARTISTA', icono: 'musical-notes-outline', titulo: 'Artista', descripcion: 'Consigue toques y coordina tu logística' },
-  { rol: 'LOGISTICA', icono: 'build-outline', titulo: 'Logística', descripcion: 'Ofrece sonido, transporte o alquiler de equipos' },
+  { rol: 'CLIENTE', icono: 'calendar-outline', titulo: 'Cliente', descripcion: 'Buscas y contratas artistas para tus eventos' },
+  { rol: 'ARTISTA', icono: 'musical-notes-outline', titulo: 'Artista', descripcion: 'Tocas en eventos y necesitas quien te contrate' },
+  { rol: 'LOGISTICA', icono: 'build-outline', titulo: 'Logística', descripcion: 'Ofreces sonido, transporte o alquiler de equipos' },
 ];
 
 const TIPOS_ARTISTA: TipoArtista[] = ['SOLISTA', 'BANDA'];
@@ -145,7 +145,7 @@ export default function Registro() {
               etiqueta="Contraseña"
               value={password}
               onChangeText={escribir(setPassword)}
-              placeholder="Mínimo 4 caracteres"
+              placeholder="Mínimo 4 letras o números"
               secureTextEntry
               autoComplete="new-password"
             />
@@ -205,15 +205,19 @@ export default function Registro() {
             {rol !== 'CLIENTE' && (
               <>
                 <CampoTexto
-                  etiqueta="Descripción"
+                  etiqueta={rol === 'ARTISTA' ? 'Cuéntanos de tu música' : 'Cuéntanos de tu servicio'}
                   value={descripcion}
                   onChangeText={escribir(setDescripcion)}
-                  placeholder={rol === 'ARTISTA' ? 'Cuenta tu propuesta musical' : 'Describe tu servicio y experiencia'}
+                  placeholder={
+                    rol === 'ARTISTA'
+                      ? 'Qué tocas, para qué eventos, cuántos son…'
+                      : 'Qué equipos tienes, cuánta experiencia, qué incluye…'
+                  }
                   multiline
                   numberOfLines={3}
                 />
                 <CampoMoneda
-                  etiqueta="Tarifa base (COP)"
+                  etiqueta="¿Cuánto cobras por evento?"
                   valor={tarifa}
                   onCambiar={(digitos) => {
                     setError(null);

@@ -1,15 +1,18 @@
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { Boton } from '@/components/Boton';
 import { colores, espaciado, radios, tipografia } from '@/theme';
 
 interface Props {
   icono: keyof typeof Ionicons.glyphMap;
   titulo: string;
   texto: string;
+  /** Salida para que la pantalla no quede sin nada que hacer */
+  accion?: { titulo: string; onPress: () => void };
 }
 
-export function EstadoVacio({ icono, titulo, texto }: Props) {
+export function EstadoVacio({ icono, titulo, texto, accion }: Props) {
   return (
     <View style={estilos.contenedor}>
       <View style={estilos.icono}>
@@ -17,6 +20,14 @@ export function EstadoVacio({ icono, titulo, texto }: Props) {
       </View>
       <Text style={estilos.titulo}>{titulo}</Text>
       <Text style={estilos.texto}>{texto}</Text>
+      {accion && (
+        <Boton
+          titulo={accion.titulo}
+          variante="secundario"
+          onPress={accion.onPress}
+          style={estilos.boton}
+        />
+      )}
     </View>
   );
 }
@@ -39,10 +50,16 @@ const estilos = StyleSheet.create({
   },
   titulo: {
     ...tipografia.subtitulo,
+    textAlign: 'center',
   },
   texto: {
     ...tipografia.secundario,
     textAlign: 'center',
-    maxWidth: 260,
+    maxWidth: 280,
+    lineHeight: 20,
+  },
+  boton: {
+    marginTop: espaciado.m,
+    minWidth: 200,
   },
 });

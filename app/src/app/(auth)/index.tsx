@@ -25,9 +25,8 @@ export default function Bienvenida() {
 
       <View style={estilos.mensaje}>
         <Text style={estilos.titulo}>
-          Tu próximo{'\n'}
-          <Text style={estilos.tituloAcento}>toque</Text>
-          {'\n'}empieza aquí
+          Música en vivo{'\n'}
+          <Text style={estilos.tituloAcento}>sin enredos</Text>
         </Text>
         <LinearGradient
           colors={gradientes.marca}
@@ -36,7 +35,7 @@ export default function Bienvenida() {
           style={estilos.subrayado}
         />
         <Text style={estilos.eslogan}>
-          Artistas, sonido, transporte y clientes de eventos de música en vivo, en un solo lugar.
+          Encuentra artistas, sonido y transporte para tu evento. O deja que te encuentren a ti.
         </Text>
       </View>
 

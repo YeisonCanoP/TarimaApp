@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Boton } from '@/components/Boton';
 import { Tarjeta } from '@/components/Tarjeta';
@@ -23,6 +23,8 @@ interface Props {
   error?: string | null;
   onResponder?: (accion: AccionSolicitud) => void;
   onCalificar?: () => void;
+  /** Abre el perfil de la contraparte, para revisar su reputación */
+  onVerPerfil?: (usuarioId: number) => void;
 }
 
 /** Tarjeta de una solicitud: evento, contraparte, estado y acciones disponibles. */
@@ -33,6 +35,7 @@ export function TarjetaSolicitud({
   error,
   onResponder,
   onCalificar,
+  onVerPerfil,
 }: Props) {
   const [confirmandoCancelar, setConfirmandoCancelar] = useState(false);
 
@@ -50,9 +53,24 @@ export function TarjetaSolicitud({
           <Text style={estilos.evento} numberOfLines={1}>
             {solicitud.evento.nombre}
           </Text>
-          <Text style={tipografia.secundario}>
-            {esReceptor ? 'De' : 'Para'} {contraparte.nombre}
-          </Text>
+          {onVerPerfil ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Ver el perfil de ${contraparte.nombre}`}
+              onPress={() => onVerPerfil(contraparte.id)}
+              // Amplía el área táctil a 44px sin ocupar más espacio en la tarjeta
+              hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
+              style={estilos.contraparte}>
+              <Text style={estilos.contraparteNombre}>
+                {esReceptor ? 'De' : 'Para'} {contraparte.nombre}
+              </Text>
+              <Ionicons name="chevron-forward" size={13} color={colores.acento} />
+            </Pressable>
+          ) : (
+            <Text style={tipografia.secundario}>
+              {esReceptor ? 'De' : 'Para'} {contraparte.nombre}
+            </Text>
+          )}
         </View>
         <View style={[estilos.estado, { borderColor: COLOR_ESTADO[solicitud.estado] }]}>
           <Text style={[estilos.estadoTexto, { color: COLOR_ESTADO[solicitud.estado] }]}>
@@ -133,7 +151,7 @@ export function TarjetaSolicitud({
         ) : (
           <View style={estilos.acciones}>
             <Boton
-              titulo="Marcar realizada"
+              titulo="Realizado"
               onPress={() => onResponder('COMPLETAR')}
               cargando={respondiendo}
               style={estilos.botonAccion}
@@ -170,6 +188,17 @@ const estilos = StyleSheet.create({
   evento: {
     ...tipografia.subtitulo,
     fontSize: 17,
+  },
+  contraparte: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    alignSelf: 'flex-start',
+    minHeight: 24,
+  },
+  contraparteNombre: {
+    ...tipografia.secundario,
+    color: colores.acento,
   },
   estado: {
     borderWidth: 1,

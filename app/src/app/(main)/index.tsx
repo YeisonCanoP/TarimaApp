@@ -1,33 +1,77 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import {
+  ActivityIndicator,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/Avatar';
 import { EstadoVacio } from '@/components/EstadoVacio';
 import { LogoTarima } from '@/components/LogoTarima';
+import { MenuOpciones } from '@/components/MenuOpciones';
 import { TarjetaSolicitud } from '@/components/TarjetaSolicitud';
 import { useSesion } from '@/context/sesion';
 import { useSolicitudes } from '@/hooks/useSolicitudes';
 import { colores, espaciado, radios, tipografia } from '@/theme';
+import type { Rol, Solicitud } from '@/types';
 
-const BUSQUEDA_POR_ROL = {
-  CLIENTE: { titulo: 'Buscar artistas', texto: 'Encuentra música en vivo para tu evento' },
-  ARTISTA: { titulo: 'Buscar logística', texto: 'Sonido, transporte y equipos para tus toques' },
-} as const;
+const PRESENTACION: Record<Rol, { subtitulo: string; buscar?: { titulo: string; texto: string } }> = {
+  CLIENTE: {
+    subtitulo: 'Contrata música en vivo para tus eventos',
+    buscar: { titulo: 'Buscar artistas', texto: 'Explora perfiles, tarifas y calificaciones' },
+  },
+  ARTISTA: {
+    subtitulo: 'Consigue presentaciones y organiza tu sonido y transporte',
+    buscar: { titulo: 'Buscar servicios', texto: 'Sonido, transporte y equipos para tus presentaciones' },
+  },
+  LOGISTICA: {
+    subtitulo: 'Recibe solicitudes de artistas y organizadores',
+  },
+};
 
 export default function Home() {
   const router = useRouter();
-  const { usuario } = useSesion();
+  const { usuario, cerrarSesion } = useSesion();
   const { solicitudEnviada, calificado } = useLocalSearchParams<{
     solicitudEnviada?: string;
     calificado?: string;
   }>();
   const { solicitudes, cargando, refrescando, refrescar, responder, respondiendoId, errorAccion } =
     useSolicitudes(usuario?.id ?? 0);
+  const [menuAbierto, setMenuAbierto] = useState(false);
 
   if (!usuario) return null;
-  const busqueda = usuario.rol !== 'LOGISTICA' ? BUSQUEDA_POR_ROL[usuario.rol] : null;
+  const presentacion = PRESENTACION[usuario.rol];
+
+  // Agrupadas por lo que significan para el usuario, no por su estado interno
+  const porResponder = solicitudes.filter(
+    (s) => s.estado === 'PENDIENTE' && s.receptor.id === usuario.id
+  );
+  const esperando = solicitudes.filter((s) => s.estado === 'PENDIENTE' && s.emisor.id === usuario.id);
+  const confirmadas = solicitudes.filter((s) => s.estado === 'ACEPTADA');
+  const cerradas = solicitudes.filter((s) =>
+    ['COMPLETADA', 'RECHAZADA', 'CANCELADA'].includes(s.estado)
+  );
+
+  const tarjeta = (s: Solicitud) => (
+    <TarjetaSolicitud
+      key={s.id}
+      solicitud={s}
+      usuarioId={usuario.id}
+      respondiendo={respondiendoId === s.id}
+      error={errorAccion?.id === s.id ? errorAccion.mensaje : null}
+      onResponder={(accion) => responder(s.id, accion)}
+      onCalificar={() => router.push({ pathname: '/(main)/calificar/[id]', params: { id: s.id } })}
+      onVerPerfil={(id) => router.push({ pathname: '/(main)/perfil/[id]', params: { id } })}
+    />
+  );
 
   return (
     <SafeAreaView style={estilos.pantalla} edges={['top', 'bottom']}>
@@ -35,17 +79,21 @@ export default function Home() {
         contentContainerStyle={estilos.contenido}
         showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl refreshing={refrescando} onRefresh={refrescar} tintColor={colores.primario} />
+          <RefreshControl
+            refreshing={refrescando}
+            onRefresh={refrescar}
+            tintColor={colores.primario}
+          />
         }>
         <View style={estilos.encabezado}>
           <LogoTarima variante="marca" />
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Mi perfil"
-            onPress={() => router.push('/(main)/mi-perfil')}
+            accessibilityLabel="Opciones"
+            onPress={() => setMenuAbierto(true)}
             hitSlop={8}
-            style={estilos.salir}>
-            <Ionicons name="person-outline" size={20} color={colores.textoSuave} />
+            style={estilos.opciones}>
+            <Ionicons name="ellipsis-horizontal" size={20} color={colores.crema} />
           </Pressable>
         </View>
 
@@ -56,10 +104,10 @@ export default function Home() {
           style={({ pressed }) => [estilos.saludo, pressed && { opacity: 0.85 }]}>
           <Avatar nombre={usuario.nombre} tamano={48} />
           <View style={estilos.saludoTexto}>
-            <Text style={tipografia.secundario}>Hola,</Text>
             <Text style={estilos.nombre} numberOfLines={1}>
               {usuario.nombre}
             </Text>
+            <Text style={tipografia.secundario}>{presentacion.subtitulo}</Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color={colores.textoSuave} />
         </Pressable>
@@ -73,7 +121,7 @@ export default function Home() {
           </View>
         )}
 
-        {busqueda && (
+        {presentacion.buscar && (
           <Pressable
             accessibilityRole="button"
             onPress={() => router.push('/(main)/busqueda')}
@@ -82,48 +130,113 @@ export default function Home() {
               <Ionicons name="search" size={22} color={colores.acento} />
             </View>
             <View style={estilos.ctaTexto}>
-              <Text style={estilos.ctaTitulo}>{busqueda.titulo}</Text>
-              <Text style={tipografia.secundario}>{busqueda.texto}</Text>
+              <Text style={estilos.ctaTitulo}>{presentacion.buscar.titulo}</Text>
+              <Text style={tipografia.secundario}>{presentacion.buscar.texto}</Text>
             </View>
             <Ionicons name="arrow-forward" size={20} color={colores.primarioClaro} />
           </Pressable>
         )}
 
-        <Text style={estilos.seccion}>
-          {usuario.rol === 'LOGISTICA' ? 'Solicitudes recibidas' : 'Mis solicitudes'}
-        </Text>
-
         {cargando ? (
-          <ActivityIndicator color={colores.primario} style={{ marginTop: espaciado.l }} />
+          <ActivityIndicator color={colores.primario} style={{ marginTop: espaciado.xl }} />
         ) : solicitudes.length === 0 ? (
           <EstadoVacio
             icono="mail-open-outline"
-            titulo="Nada por aquí todavía"
+            titulo="Todavía no tienes solicitudes"
             texto={
               usuario.rol === 'LOGISTICA'
-                ? 'Cuando un artista solicite tus servicios, aparecerá aquí.'
-                : 'Cuando envíes o recibas solicitudes, aparecerán aquí.'
+                ? 'Cuando un artista o un organizador te contacte, verás su solicitud aquí.'
+                : 'Aquí verás las solicitudes que envíes y las que recibas.'
             }
           />
         ) : (
-          <View style={estilos.lista}>
-            {solicitudes.map((s) => (
-              <TarjetaSolicitud
-                key={s.id}
-                solicitud={s}
-                usuarioId={usuario.id}
-                respondiendo={respondiendoId === s.id}
-                error={errorAccion?.id === s.id ? errorAccion.mensaje : null}
-                onResponder={(accion) => responder(s.id, accion)}
-                onCalificar={() =>
-                  router.push({ pathname: '/(main)/calificar/[id]', params: { id: s.id } })
-                }
-              />
-            ))}
-          </View>
+          <>
+            <Seccion
+              titulo="Para responder"
+              descripcion="Alguien quiere contratarte: acepta o rechaza"
+              icono="alert-circle"
+              destacada
+              cantidad={porResponder.length}>
+              {porResponder.map(tarjeta)}
+            </Seccion>
+
+            <Seccion
+              titulo="Enviadas"
+              descripcion="Ya las mandaste, falta que te contesten"
+              icono="hourglass-outline"
+              cantidad={esperando.length}>
+              {esperando.map(tarjeta)}
+            </Seccion>
+
+            <Seccion
+              titulo="Confirmados"
+              descripcion="El trato está cerrado. Cuando pase el evento, marca que se realizó"
+              icono="checkmark-circle-outline"
+              cantidad={confirmadas.length}>
+              {confirmadas.map(tarjeta)}
+            </Seccion>
+
+            <Seccion
+              titulo="Historial"
+              descripcion="Trabajos terminados, rechazados o cancelados"
+              icono="time-outline"
+              cantidad={cerradas.length}>
+              {cerradas.map(tarjeta)}
+            </Seccion>
+          </>
         )}
       </ScrollView>
+
+      <MenuOpciones
+        visible={menuAbierto}
+        onCerrar={() => setMenuAbierto(false)}
+        nombre={usuario.nombre}
+        rol={usuario.rol}
+        opciones={[
+          {
+            icono: 'person-outline',
+            texto: 'Mi perfil',
+            onPress: () => router.push('/(main)/mi-perfil'),
+          },
+          {
+            icono: 'log-out-outline',
+            texto: 'Cerrar sesión',
+            onPress: cerrarSesion,
+            destructiva: true,
+          },
+        ]}
+      />
     </SafeAreaView>
+  );
+}
+
+interface PropsSeccion {
+  titulo: string;
+  descripcion: string;
+  icono: keyof typeof Ionicons.glyphMap;
+  cantidad: number;
+  destacada?: boolean;
+  children: ReactNode;
+}
+
+/** Bloque de solicitudes con su explicación. No se dibuja si está vacío. */
+function Seccion({ titulo, descripcion, icono, cantidad, destacada, children }: PropsSeccion) {
+  if (cantidad === 0) return null;
+
+  return (
+    <View style={estilos.seccion}>
+      <View style={estilos.seccionEncabezado}>
+        <Ionicons name={icono} size={18} color={destacada ? colores.acento : colores.textoSuave} />
+        <Text style={estilos.seccionTitulo}>{titulo}</Text>
+        <View style={[estilos.contador, destacada && estilos.contadorDestacado]}>
+          <Text style={[estilos.contadorTexto, destacada && estilos.contadorTextoDestacado]}>
+            {cantidad}
+          </Text>
+        </View>
+      </View>
+      <Text style={estilos.seccionDescripcion}>{descripcion}</Text>
+      <View style={estilos.seccionLista}>{children}</View>
+    </View>
   );
 }
 
@@ -142,7 +255,7 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  salir: {
+  opciones: {
     width: 44,
     height: 44,
     borderRadius: radios.pastilla,
@@ -154,13 +267,19 @@ const estilos = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: espaciado.m,
-    marginTop: espaciado.s,
+    backgroundColor: colores.superficie,
+    borderWidth: 1,
+    borderColor: colores.borde,
+    borderRadius: radios.l,
+    padding: espaciado.m,
   },
   saludoTexto: {
     flex: 1,
+    gap: 2,
   },
   nombre: {
-    ...tipografia.titulo,
+    ...tipografia.subtitulo,
+    fontSize: 18,
   },
   aviso: {
     flexDirection: 'row',
@@ -204,10 +323,48 @@ const estilos = StyleSheet.create({
     fontSize: 17,
   },
   seccion: {
-    ...tipografia.subtitulo,
+    gap: espaciado.s,
     marginTop: espaciado.s,
   },
-  lista: {
+  seccionEncabezado: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espaciado.s,
+  },
+  seccionTitulo: {
+    ...tipografia.subtitulo,
+    fontSize: 17,
+    flex: 1,
+  },
+  contador: {
+    minWidth: 26,
+    height: 24,
+    borderRadius: radios.pastilla,
+    backgroundColor: colores.superficie,
+    borderWidth: 1,
+    borderColor: colores.borde,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 6,
+  },
+  contadorDestacado: {
+    backgroundColor: colores.acento,
+    borderColor: colores.acento,
+  },
+  contadorTexto: {
+    ...tipografia.secundario,
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  contadorTextoDestacado: {
+    color: '#2A1503',
+  },
+  seccionDescripcion: {
+    ...tipografia.secundario,
+    fontSize: 13,
+  },
+  seccionLista: {
     gap: espaciado.m,
+    marginTop: espaciado.xs,
   },
 });

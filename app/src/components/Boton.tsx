@@ -20,6 +20,10 @@ export function Boton({ titulo, onPress, variante = 'primario', cargando, deshab
     <ActivityIndicator color={esPrimario ? colores.texto : colores.primario} />
   ) : (
     <Text
+      // Una sola línea: si el texto no cabe se encoge en vez de estirar el botón
+      numberOfLines={1}
+      adjustsFontSizeToFit
+      minimumFontScale={0.85}
       style={[
         tipografia.boton,
         esPrimario && { color: '#2A1503' },
@@ -71,9 +75,8 @@ export function Boton({ titulo, onPress, variante = 'primario', cargando, deshab
 const estilos = StyleSheet.create({
   base: {
     borderRadius: radios.pastilla,
-    minHeight: 52,
-    paddingVertical: 15,
-    paddingHorizontal: 24,
+    height: 52,
+    paddingHorizontal: 18,
     alignItems: 'center',
     justifyContent: 'center',
   },

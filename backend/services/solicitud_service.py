@@ -36,10 +36,10 @@ def crear(db: Session, datos: SolicitudIn) -> Solicitud:
             raise errores.RolInvalido("Un artista solo puede solicitar servicios de logística")
         if not repo_solicitudes.aceptada_en_evento(db, evento.id, emisor.id):
             raise errores.NoAutorizado(
-                "Solo puedes coordinar logística en eventos donde tu participación ya fue aceptada"
+                "Primero deben aceptarte en el evento para que puedas pedir servicios"
             )
     else:
-        raise errores.RolInvalido("Un actor logístico no envía solicitudes, solo las recibe")
+        raise errores.RolInvalido("Los proveedores de servicios solo reciben solicitudes, no las envían")
 
     solicitud = Solicitud(
         evento_id=evento.id,
@@ -83,7 +83,7 @@ def responder(
     estado_requerido, estado_nuevo = _TRANSICIONES[accion]
     if solicitud.estado != estado_requerido:
         raise errores.TransicionInvalida(
-            f"No se puede {accion.value.lower()} una solicitud en estado {solicitud.estado.lower()}"
+            f"Esta solicitud ya está {solicitud.estado.lower()}"
         )
 
     # Regla 7: agenda — no aceptar dos compromisos para la misma fecha

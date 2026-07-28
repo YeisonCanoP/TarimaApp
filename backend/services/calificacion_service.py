@@ -58,14 +58,3 @@ def recibidas_por(db: Session, usuario_id: int) -> list[CalificacionOut]:
 def resumen_de(db: Session, usuario_id: int) -> ResumenCalificacion:
     promedio, total = repo_calificaciones.resumen_de(db, usuario_id)
     return ResumenCalificacion(promedio=promedio, total=total)
-
-
-def pendientes_de_calificar(db: Session, usuario_id: int) -> set[int]:
-    """Ids de solicitudes COMPLETADAS del usuario que aún no ha calificado."""
-    completadas = [
-        s for s in repo_solicitudes.de_usuario(db, usuario_id)
-        if s.estado == EstadoSolicitud.COMPLETADA
-    ]
-    return {
-        s.id for s in completadas if not repo_calificaciones.existe(db, s.id, usuario_id)
-    }

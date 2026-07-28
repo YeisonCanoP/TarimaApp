@@ -30,7 +30,7 @@ export default function Login() {
       <View style={estilos.encabezado}>
         <LogoTarima variante="marca" />
         <Text style={tipografia.titulo}>Inicia sesión</Text>
-        <Text style={tipografia.secundario}>Qué bueno verte de vuelta</Text>
+        <Text style={tipografia.secundario}>¡Qué bueno verte de nuevo!</Text>
       </View>
 
       <View style={estilos.formulario}>

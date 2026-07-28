@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
@@ -18,6 +18,7 @@ import type { TipoEvento } from '@/types';
 import { formatearFecha } from '@/utils/formato';
 
 export default function Solicitar() {
+  const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const receptorId = Number(id);
   const { perfil } = usePerfil(receptorId);
@@ -53,8 +54,9 @@ export default function Solicitar() {
         <BotonVolver />
         <EstadoVacio
           icono="calendar-outline"
-          titulo="Aún no tienes eventos"
-          texto="Solo puedes coordinar logística en eventos donde tu participación ya fue aceptada."
+          titulo="Todavía no puedes pedir servicios"
+          texto="Primero un cliente debe aceptarte para un evento. Ahí sí podrás pedir sonido, transporte o equipos."
+          accion={{ titulo: 'Ver mis solicitudes', onPress: () => router.replace('/(main)') }}
         />
       </Pantalla>
     );
@@ -127,7 +129,7 @@ export default function Solicitar() {
 
       <View style={estilos.formulario}>
         <CampoMoneda
-          etiqueta="Monto ofrecido (COP, opcional)"
+          etiqueta="¿Cuánto ofreces? (opcional)"
           valor={monto}
           onCambiar={setMonto}
         />

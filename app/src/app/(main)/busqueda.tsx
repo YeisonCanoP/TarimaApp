@@ -55,7 +55,7 @@ export default function Busqueda() {
       <View style={estilos.encabezado}>
         <BotonVolver />
         <Text style={tipografia.titulo}>
-          {buscaArtistas ? 'Buscar artistas' : 'Buscar logística'}
+          {buscaArtistas ? 'Buscar artistas' : 'Buscar servicios'}
         </Text>
 
         <View style={estilos.barra}>
@@ -64,7 +64,7 @@ export default function Busqueda() {
             accessibilityLabel="Buscar"
             value={filtros.q}
             onChangeText={(q) => setFiltros({ ...filtros, q })}
-            placeholder={buscaArtistas ? 'Nombre o estilo…' : 'Nombre o servicio…'}
+            placeholder={buscaArtistas ? 'Nombre o género musical…' : 'Nombre o tipo de servicio…'}
             placeholderTextColor={colores.textoSuave}
             style={estilos.campo}
             autoCorrect={false}
@@ -121,7 +121,7 @@ export default function Busqueda() {
         <EstadoVacio
           icono="musical-note-outline"
           titulo="Sin resultados"
-          texto="Prueba con otro nombre o quita los filtros."
+          texto="Prueba con otro nombre o quita los filtros que tengas puestos."
         />
       ) : (
         <FlatList
