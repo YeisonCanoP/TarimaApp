@@ -2,8 +2,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
+import { ResumenEstrellas } from '@/components/Estrellas';
 import { Tarjeta } from '@/components/Tarjeta';
 import { colores, espaciado, tipografia } from '@/theme';
+import type { ResumenCalificacion } from '@/types';
 import { formatearCOP } from '@/utils/formato';
 
 interface Props {
@@ -11,11 +13,12 @@ interface Props {
   ciudad: string;
   subtitulo: string;
   tarifa: number;
+  calificacion: ResumenCalificacion;
   onPress: () => void;
 }
 
 /** Tarjeta de resultado de búsqueda (artista o proveedor de logística). */
-export function TarjetaResultado({ nombre, ciudad, subtitulo, tarifa, onPress }: Props) {
+export function TarjetaResultado({ nombre, ciudad, subtitulo, tarifa, calificacion, onPress }: Props) {
   return (
     <Tarjeta onPress={onPress}>
       <View style={estilos.fila}>
@@ -27,6 +30,7 @@ export function TarjetaResultado({ nombre, ciudad, subtitulo, tarifa, onPress }:
           <Text style={tipografia.secundario} numberOfLines={1}>
             {subtitulo}
           </Text>
+          <ResumenEstrellas resumen={calificacion} tamano={13} />
           <View style={estilos.pie}>
             <Ionicons name="location-outline" size={13} color={colores.textoSuave} />
             <Text style={estilos.ciudad}>{ciudad}</Text>

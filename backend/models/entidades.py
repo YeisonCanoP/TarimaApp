@@ -1,6 +1,6 @@
 from datetime import date, datetime, timezone
 
-from sqlalchemy import Date, DateTime, Enum, Float, ForeignKey, String, Text
+from sqlalchemy import Date, DateTime, Enum, Float, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from core.database import Base
@@ -42,7 +42,8 @@ class PerfilLogistica(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     usuario_id: Mapped[int] = mapped_column(ForeignKey("usuarios.id"), unique=True)
-    tipo_servicio: Mapped[TipoServicio] = mapped_column(Enum(TipoServicio, native_enum=False, length=20))
+    # Uno o varios servicios separados por coma: "EQUIPOS,TRANSPORTE"
+    servicios: Mapped[str] = mapped_column(String(60))
     descripcion: Mapped[str] = mapped_column(Text)
     tarifa_base: Mapped[float] = mapped_column(Float)
 
@@ -61,6 +62,24 @@ class Evento(Base):
 
     cliente: Mapped[Usuario] = relationship()
     solicitudes: Mapped[list["Solicitud"]] = relationship(back_populates="evento")
+
+
+class Calificacion(Base):
+    __tablename__ = "calificaciones"
+    # Una calificación por solicitud y autor: nadie califica dos veces el mismo trabajo
+    __table_args__ = (UniqueConstraint("solicitud_id", "autor_id"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    solicitud_id: Mapped[int] = mapped_column(ForeignKey("solicitudes.id"))
+    autor_id: Mapped[int] = mapped_column(ForeignKey("usuarios.id"))
+    receptor_id: Mapped[int] = mapped_column(ForeignKey("usuarios.id"), index=True)
+    estrellas: Mapped[int] = mapped_column(Integer)
+    comentario: Mapped[str | None] = mapped_column(Text, nullable=True)
+    fecha_creacion: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+    solicitud: Mapped["Solicitud"] = relationship()
+    autor: Mapped[Usuario] = relationship(foreign_keys=[autor_id])
+    receptor: Mapped[Usuario] = relationship(foreign_keys=[receptor_id])
 
 
 class Solicitud(Base):

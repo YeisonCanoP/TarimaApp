@@ -1,10 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Boton } from '@/components/Boton';
 import { Tarjeta } from '@/components/Tarjeta';
 import { colores, espaciado, radios, tipografia } from '@/theme';
-import type { EstadoSolicitud, Solicitud } from '@/types';
+import type { AccionSolicitud, EstadoSolicitud, Solicitud } from '@/types';
 import { ETIQUETA_ESTADO, formatearCOP, formatearFecha } from '@/utils/formato';
 
 const COLOR_ESTADO: Record<EstadoSolicitud, string> = {
@@ -20,14 +21,27 @@ interface Props {
   usuarioId: number;
   respondiendo?: boolean;
   error?: string | null;
-  onResponder?: (accion: 'ACEPTAR' | 'RECHAZAR') => void;
+  onResponder?: (accion: AccionSolicitud) => void;
+  onCalificar?: () => void;
 }
 
-/** Tarjeta de una solicitud: evento, contraparte, estado y acciones del receptor. */
-export function TarjetaSolicitud({ solicitud, usuarioId, respondiendo, error, onResponder }: Props) {
+/** Tarjeta de una solicitud: evento, contraparte, estado y acciones disponibles. */
+export function TarjetaSolicitud({
+  solicitud,
+  usuarioId,
+  respondiendo,
+  error,
+  onResponder,
+  onCalificar,
+}: Props) {
+  const [confirmandoCancelar, setConfirmandoCancelar] = useState(false);
+
   const esReceptor = solicitud.receptor.id === usuarioId;
   const contraparte = esReceptor ? solicitud.emisor : solicitud.receptor;
-  const puedeResponder = esReceptor && solicitud.estado === 'PENDIENTE' && !!onResponder;
+
+  const puedeAceptar = esReceptor && solicitud.estado === 'PENDIENTE' && !!onResponder;
+  const puedeCerrar = solicitud.estado === 'ACEPTADA' && !!onResponder;
+  const puedeCalificar = solicitud.estado === 'COMPLETADA' && solicitud.puede_calificar && !!onCalificar;
 
   return (
     <Tarjeta>
@@ -76,7 +90,7 @@ export function TarjetaSolicitud({ solicitud, usuarioId, respondiendo, error, on
 
       {!!error && <Text style={estilos.error}>{error}</Text>}
 
-      {puedeResponder && (
+      {puedeAceptar && (
         <View style={estilos.acciones}>
           <Boton
             titulo="Aceptar"
@@ -91,6 +105,52 @@ export function TarjetaSolicitud({ solicitud, usuarioId, respondiendo, error, on
             deshabilitado={respondiendo}
             style={estilos.botonAccion}
           />
+        </View>
+      )}
+
+      {puedeCerrar &&
+        (confirmandoCancelar ? (
+          <View style={estilos.confirmacion}>
+            <Text style={estilos.confirmacionTexto}>¿Cancelar este compromiso?</Text>
+            <View style={estilos.acciones}>
+              <Boton
+                titulo="Sí, cancelar"
+                onPress={() => {
+                  setConfirmandoCancelar(false);
+                  onResponder('CANCELAR');
+                }}
+                cargando={respondiendo}
+                style={estilos.botonAccion}
+              />
+              <Boton
+                titulo="No"
+                variante="secundario"
+                onPress={() => setConfirmandoCancelar(false)}
+                style={estilos.botonAccion}
+              />
+            </View>
+          </View>
+        ) : (
+          <View style={estilos.acciones}>
+            <Boton
+              titulo="Marcar realizada"
+              onPress={() => onResponder('COMPLETAR')}
+              cargando={respondiendo}
+              style={estilos.botonAccion}
+            />
+            <Boton
+              titulo="Cancelar"
+              variante="secundario"
+              onPress={() => setConfirmandoCancelar(true)}
+              deshabilitado={respondiendo}
+              style={estilos.botonAccion}
+            />
+          </View>
+        ))}
+
+      {puedeCalificar && (
+        <View style={estilos.acciones}>
+          <Boton titulo="Calificar" onPress={onCalificar} style={estilos.botonAccion} />
         </View>
       )}
     </Tarjeta>
@@ -153,5 +213,13 @@ const estilos = StyleSheet.create({
   },
   botonAccion: {
     flex: 1,
+  },
+  confirmacion: {
+    marginTop: espaciado.s,
+  },
+  confirmacionTexto: {
+    ...tipografia.secundario,
+    color: colores.crema,
+    textAlign: 'center',
   },
 });

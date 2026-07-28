@@ -4,6 +4,8 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { Boton } from '@/components/Boton';
 import { BotonVolver } from '@/components/BotonVolver';
+import { CampoFecha } from '@/components/CampoFecha';
+import { CampoMoneda } from '@/components/CampoMoneda';
 import { CampoTexto } from '@/components/CampoTexto';
 import { Chip } from '@/components/Chip';
 import { EstadoVacio } from '@/components/EstadoVacio';
@@ -13,7 +15,7 @@ import { usePerfil } from '@/hooks/usePerfil';
 import { useSolicitar } from '@/hooks/useSolicitar';
 import { colores, espaciado, tipografia } from '@/theme';
 import type { TipoEvento } from '@/types';
-import { formatearFecha, formatearMiles } from '@/utils/formato';
+import { formatearFecha } from '@/utils/formato';
 
 export default function Solicitar() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -108,13 +110,7 @@ export default function Solicitar() {
             onChangeText={setNombre}
             placeholder="Boda, cumpleaños, evento del bar…"
           />
-          <CampoTexto
-            etiqueta="Fecha (AAAA-MM-DD)"
-            value={fecha}
-            onChangeText={setFecha}
-            placeholder="2026-09-15"
-            autoCapitalize="none"
-          />
+          <CampoFecha etiqueta="Fecha del evento" value={fecha} onChange={setFecha} />
           <CampoTexto
             etiqueta="Lugar"
             value={lugar}
@@ -130,12 +126,10 @@ export default function Solicitar() {
       )}
 
       <View style={estilos.formulario}>
-        <CampoTexto
+        <CampoMoneda
           etiqueta="Monto ofrecido (COP, opcional)"
-          value={formatearMiles(monto)}
-          onChangeText={(v) => setMonto(v.replace(/\D/g, ''))}
-          placeholder="450.000"
-          keyboardType="numeric"
+          valor={monto}
+          onCambiar={setMonto}
         />
         <CampoTexto
           etiqueta="Mensaje (opcional)"

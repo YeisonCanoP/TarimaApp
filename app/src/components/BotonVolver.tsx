@@ -7,11 +7,15 @@ import { colores, espaciado, tipografia } from '@/theme';
 export function BotonVolver() {
   const router = useRouter();
 
+  // Si se abrió la pantalla directamente (enlace o recarga) no hay historial:
+  // en ese caso se vuelve al inicio en lugar de dejar el botón sin efecto.
+  const volver = () => (router.canGoBack() ? router.back() : router.replace('/(main)'));
+
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="Volver"
-      onPress={() => router.back()}
+      onPress={volver}
       hitSlop={8}
       style={estilos.boton}>
       <Ionicons name="chevron-back" size={22} color={colores.crema} />

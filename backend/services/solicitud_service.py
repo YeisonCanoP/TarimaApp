@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from core import errores
 from models.entidades import Solicitud
 from models.enums import AccionSolicitud, EstadoSolicitud, Rol
+from repositories import calificaciones as repo_calificaciones
 from repositories import eventos as repo_eventos
 from repositories import solicitudes as repo_solicitudes
 from repositories import usuarios as repo_usuarios
@@ -95,10 +96,22 @@ def responder(
             solicitud.monto = monto
 
     solicitud.estado = estado_nuevo
-    return repo_solicitudes.guardar(db, solicitud)
+    guardada = repo_solicitudes.guardar(db, solicitud)
+    # Al completarse queda habilitada la calificación para quien acaba de actuar
+    guardada.puede_calificar = (
+        guardada.estado == EstadoSolicitud.COMPLETADA
+        and not repo_calificaciones.existe(db, guardada.id, usuario_id)
+    )
+    return guardada
 
 
 def de_usuario(db: Session, usuario_id: int) -> list[Solicitud]:
     if not repo_usuarios.por_id(db, usuario_id):
         raise errores.NoEncontrado("El usuario no existe")
-    return repo_solicitudes.de_usuario(db, usuario_id)
+    solicitudes = repo_solicitudes.de_usuario(db, usuario_id)
+    for solicitud in solicitudes:
+        solicitud.puede_calificar = (
+            solicitud.estado == EstadoSolicitud.COMPLETADA
+            and not repo_calificaciones.existe(db, solicitud.id, usuario_id)
+        )
+    return solicitudes

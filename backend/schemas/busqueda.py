@@ -1,6 +1,7 @@
 from pydantic import BaseModel
 
 from models.enums import TipoArtista, TipoServicio
+from schemas.calificaciones import ResumenCalificacion
 
 
 class ArtistaResultado(BaseModel):
@@ -12,6 +13,7 @@ class ArtistaResultado(BaseModel):
     tipo: TipoArtista
     generos: str
     tarifa_base: float
+    calificacion: ResumenCalificacion
 
 
 class LogisticaResultado(BaseModel):
@@ -20,5 +22,6 @@ class LogisticaResultado(BaseModel):
     nombre: str
     ciudad: str
     foto_url: str | None
-    tipo_servicio: TipoServicio
+    servicios: list[TipoServicio]
     tarifa_base: float
+    calificacion: ResumenCalificacion

@@ -1,6 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  ActivityIndicator,
+  FlatList,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 
 import { BotonVolver } from '@/components/BotonVolver';
 import { Chip } from '@/components/Chip';
@@ -19,7 +27,8 @@ export default function Busqueda() {
   const router = useRouter();
   const { usuario } = useSesion();
   const rol = usuario?.rol ?? 'CLIENTE';
-  const { filtros, setFiltros, artistas, logistica, cargando, error } = useBusqueda(rol);
+  const { filtros, setFiltros, artistas, logistica, cargando, primeraCarga, error } =
+    useBusqueda(rol);
 
   const buscaArtistas = rol !== 'ARTISTA';
 
@@ -30,13 +39,15 @@ export default function Busqueda() {
         ciudad: a.ciudad,
         subtitulo: `${ETIQUETA_TIPO_ARTISTA[a.tipo]} · ${a.generos}`,
         tarifa: a.tarifa_base,
+        calificacion: a.calificacion,
       }))
     : logistica.map((l) => ({
         id: l.usuario_id,
         nombre: l.nombre,
         ciudad: l.ciudad,
-        subtitulo: ETIQUETA_SERVICIO[l.tipo_servicio],
+        subtitulo: l.servicios.map((s) => ETIQUETA_SERVICIO[s]).join(' · '),
         tarifa: l.tarifa_base,
+        calificacion: l.calificacion,
       }));
 
   return (
@@ -58,12 +69,25 @@ export default function Busqueda() {
             style={estilos.campo}
             autoCorrect={false}
             returnKeyType="search"
+            clearButtonMode="while-editing"
           />
+          {cargando && !primeraCarga ? (
+            <ActivityIndicator size="small" color={colores.textoSuave} />
+          ) : filtros.q.length > 0 ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Borrar búsqueda"
+              onPress={() => setFiltros({ ...filtros, q: '' })}
+              hitSlop={10}>
+              <Ionicons name="close-circle" size={18} color={colores.textoSuave} />
+            </Pressable>
+          ) : null}
         </View>
 
         <FlatList
           horizontal
           showsHorizontalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
           data={buscaArtistas ? GENEROS : [...SERVICIOS]}
           keyExtractor={(item) => item}
           contentContainerStyle={estilos.chips}
@@ -89,7 +113,7 @@ export default function Busqueda() {
         />
       </View>
 
-      {cargando ? (
+      {primeraCarga ? (
         <ActivityIndicator color={colores.primario} style={{ marginTop: espaciado.xl }} />
       ) : error ? (
         <EstadoVacio icono="cloud-offline-outline" titulo="Sin conexión" texto={error} />
@@ -105,13 +129,18 @@ export default function Busqueda() {
           keyExtractor={(item) => String(item.id)}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={estilos.lista}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
           renderItem={({ item }) => (
             <TarjetaResultado
               nombre={item.nombre}
               ciudad={item.ciudad}
               subtitulo={item.subtitulo}
               tarifa={item.tarifa}
-              onPress={() => router.push(`/(main)/perfil/${item.id}`)}
+              calificacion={item.calificacion}
+              onPress={() =>
+                router.push({ pathname: '/(main)/perfil/[id]', params: { id: item.id } })
+              }
             />
           )}
         />

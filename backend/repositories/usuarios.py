@@ -47,7 +47,8 @@ def buscar_logistica(
 ) -> list[tuple[Usuario, PerfilLogistica]]:
     consulta = select(Usuario, PerfilLogistica).join(PerfilLogistica).where(Usuario.rol == Rol.LOGISTICA)
     if tipo_servicio:
-        consulta = consulta.where(PerfilLogistica.tipo_servicio == tipo_servicio)
+        # servicios es texto separado por coma: basta con que contenga el buscado
+        consulta = consulta.where(PerfilLogistica.servicios.contains(tipo_servicio.value))
     if ciudad:
         consulta = consulta.where(Usuario.ciudad.ilike(f"%{ciudad}%"))
     if q:

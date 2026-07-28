@@ -7,6 +7,8 @@ import { Boton } from '@/components/Boton';
 import { BotonVolver } from '@/components/BotonVolver';
 import { Chip } from '@/components/Chip';
 import { EstadoVacio } from '@/components/EstadoVacio';
+import { ResumenEstrellas } from '@/components/Estrellas';
+import { ListaReseñas } from '@/components/ListaReseñas';
 import { Pantalla } from '@/components/Pantalla';
 import { Tarjeta } from '@/components/Tarjeta';
 import { useSesion } from '@/context/sesion';
@@ -18,7 +20,7 @@ export default function DetallePerfil() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { usuario } = useSesion();
-  const { perfil, cargando, error } = usePerfil(Number(id));
+  const { perfil, reseñas, cargando, error } = usePerfil(Number(id));
 
   if (cargando) {
     return (
@@ -63,10 +65,11 @@ export default function DetallePerfil() {
           <Ionicons name="location-outline" size={15} color={colores.textoSuave} />
           <Text style={tipografia.secundario}>{perfil.ciudad}</Text>
         </View>
+        <ResumenEstrellas resumen={perfil.calificacion} tamano={18} />
         <View style={estilos.etiquetas}>
           {pa && <Chip texto={ETIQUETA_TIPO_ARTISTA[pa.tipo]} activo />}
           {pa?.generos.split(',').map((g) => <Chip key={g} texto={g.trim()} />)}
-          {pl && <Chip texto={ETIQUETA_SERVICIO[pl.tipo_servicio]} activo />}
+          {pl?.servicios.map((s) => <Chip key={s} texto={ETIQUETA_SERVICIO[s]} activo />)}
         </View>
       </View>
 
@@ -104,10 +107,14 @@ export default function DetallePerfil() {
         </Pressable>
       )}
 
+      <ListaReseñas reseñas={reseñas} />
+
       {puedeSolicitar && (
         <Boton
           titulo="Enviar solicitud"
-          onPress={() => router.push(`/(main)/solicitar/${perfil.id}`)}
+          onPress={() =>
+            router.push({ pathname: '/(main)/solicitar/[id]', params: { id: perfil.id } })
+          }
           style={{ marginTop: espaciado.s }}
         />
       )}

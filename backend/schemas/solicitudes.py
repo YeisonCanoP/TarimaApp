@@ -48,5 +48,7 @@ class SolicitudOut(BaseModel):
     evento: EventoResumen
     emisor: UsuarioResumen
     receptor: UsuarioResumen
+    # true si está COMPLETADA y quien consulta todavía no la ha calificado
+    puede_calificar: bool = False
 
     model_config = {"from_attributes": True}

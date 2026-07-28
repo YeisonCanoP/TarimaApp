@@ -17,6 +17,9 @@ export function useBusqueda(rol: Rol) {
   const [artistas, setArtistas] = useState<ArtistaResultado[]>([]);
   const [logistica, setLogistica] = useState<LogisticaResultado[]>([]);
   const [cargando, setCargando] = useState(true);
+  // Solo la primera búsqueda muestra el indicador a pantalla completa: al teclear
+  // se mantienen los resultados anteriores para que la lista no parpadee
+  const [primeraCarga, setPrimeraCarga] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -41,7 +44,10 @@ export function useBusqueda(rol: Rol) {
       } catch (e) {
         if (vigente) setError(e instanceof ApiError ? e.message : 'Ocurrió un error inesperado');
       } finally {
-        if (vigente) setCargando(false);
+        if (vigente) {
+          setCargando(false);
+          setPrimeraCarga(false);
+        }
       }
     }, 300);
 
@@ -51,5 +57,5 @@ export function useBusqueda(rol: Rol) {
     };
   }, [rol, filtros]);
 
-  return { filtros, setFiltros, artistas, logistica, cargando, error };
+  return { filtros, setFiltros, artistas, logistica, cargando, primeraCarga, error };
 }

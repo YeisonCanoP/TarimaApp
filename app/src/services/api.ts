@@ -5,6 +5,7 @@
 import type {
   AccionSolicitud,
   ArtistaResultado,
+  Calificacion,
   Evento,
   LogisticaResultado,
   PerfilArtista,
@@ -98,4 +99,14 @@ export const api = {
       method: 'PATCH',
       body: JSON.stringify({ usuario_id: usuarioId, accion, monto }),
     }),
+
+  // Calificaciones
+  calificar: (datos: {
+    solicitud_id: number;
+    autor_id: number;
+    estrellas: number;
+    comentario?: string;
+  }) => request<Calificacion>('/calificaciones', { method: 'POST', body: JSON.stringify(datos) }),
+  calificacionesDeUsuario: (usuarioId: number) =>
+    request<Calificacion[]>(`/calificaciones?usuario_id=${usuarioId}`),
 };

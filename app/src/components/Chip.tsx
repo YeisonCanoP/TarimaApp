@@ -10,28 +10,30 @@ interface Props {
 }
 
 export function Chip({ texto, activo, onPress }: Props) {
-  const etiqueta = (
-    <Text style={[estilos.texto, activo && estilos.textoActivo]}>{texto}</Text>
+  const etiqueta = <Text style={[estilos.texto, activo && estilos.textoActivo]}>{texto}</Text>;
+
+  const cuerpo = activo ? (
+    <LinearGradient
+      colors={gradientes.marca}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={estilos.chip}>
+      {etiqueta}
+    </LinearGradient>
+  ) : (
+    <View style={[estilos.chip, estilos.inactivo]}>{etiqueta}</View>
   );
+
+  // Sin onPress el chip es decorativo: no debe anunciarse como botón
+  if (!onPress) return cuerpo;
 
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected: !!activo }}
       onPress={onPress}
-      disabled={!onPress}
       hitSlop={4}>
-      {activo ? (
-        <LinearGradient
-          colors={gradientes.marca}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={estilos.chip}>
-          {etiqueta}
-        </LinearGradient>
-      ) : (
-        <View style={[estilos.chip, estilos.inactivo]}>{etiqueta}</View>
-      )}
+      {cuerpo}
     </Pressable>
   );
 }
@@ -40,7 +42,7 @@ const estilos = StyleSheet.create({
   chip: {
     borderRadius: radios.pastilla,
     paddingHorizontal: espaciado.m,
-    minHeight: 42,
+    minHeight: 44,
     justifyContent: 'center',
   },
   inactivo: {

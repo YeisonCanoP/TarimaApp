@@ -1,6 +1,7 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from models.enums import Rol, TipoArtista, TipoServicio
+from schemas.calificaciones import ResumenCalificacion
 
 
 class PerfilArtistaIn(BaseModel):
@@ -12,7 +13,7 @@ class PerfilArtistaIn(BaseModel):
 
 
 class PerfilLogisticaIn(BaseModel):
-    tipo_servicio: TipoServicio
+    servicios: list[TipoServicio] = Field(min_length=1)
     descripcion: str
     tarifa_base: float = Field(ge=0)
 
@@ -44,6 +45,14 @@ class PerfilLogisticaOut(PerfilLogisticaIn):
 
     model_config = {"from_attributes": True}
 
+    @field_validator("servicios", mode="before")
+    @classmethod
+    def _separar(cls, valor):
+        """En la base los servicios viven como texto separado por coma."""
+        if isinstance(valor, str):
+            return [s for s in valor.split(",") if s]
+        return valor
+
 
 class UsuarioOut(BaseModel):
     id: int
@@ -54,5 +63,6 @@ class UsuarioOut(BaseModel):
     foto_url: str | None
     perfil_artista: PerfilArtistaOut | None = None
     perfil_logistica: PerfilLogisticaOut | None = None
+    calificacion: ResumenCalificacion = ResumenCalificacion()
 
     model_config = {"from_attributes": True}

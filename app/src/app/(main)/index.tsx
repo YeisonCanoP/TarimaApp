@@ -18,8 +18,11 @@ const BUSQUEDA_POR_ROL = {
 
 export default function Home() {
   const router = useRouter();
-  const { usuario, cerrarSesion } = useSesion();
-  const { solicitudEnviada } = useLocalSearchParams<{ solicitudEnviada?: string }>();
+  const { usuario } = useSesion();
+  const { solicitudEnviada, calificado } = useLocalSearchParams<{
+    solicitudEnviada?: string;
+    calificado?: string;
+  }>();
   const { solicitudes, cargando, refrescando, refrescar, responder, respondiendoId, errorAccion } =
     useSolicitudes(usuario?.id ?? 0);
 
@@ -38,15 +41,19 @@ export default function Home() {
           <LogoTarima variante="marca" />
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Cerrar sesión"
-            onPress={cerrarSesion}
+            accessibilityLabel="Mi perfil"
+            onPress={() => router.push('/(main)/mi-perfil')}
             hitSlop={8}
             style={estilos.salir}>
-            <Ionicons name="log-out-outline" size={20} color={colores.textoSuave} />
+            <Ionicons name="person-outline" size={20} color={colores.textoSuave} />
           </Pressable>
         </View>
 
-        <View style={estilos.saludo}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Ver mi perfil"
+          onPress={() => router.push('/(main)/mi-perfil')}
+          style={({ pressed }) => [estilos.saludo, pressed && { opacity: 0.85 }]}>
           <Avatar nombre={usuario.nombre} tamano={48} />
           <View style={estilos.saludoTexto}>
             <Text style={tipografia.secundario}>Hola,</Text>
@@ -54,12 +61,15 @@ export default function Home() {
               {usuario.nombre}
             </Text>
           </View>
-        </View>
+          <Ionicons name="chevron-forward" size={18} color={colores.textoSuave} />
+        </Pressable>
 
-        {!!solicitudEnviada && (
+        {(!!solicitudEnviada || !!calificado) && (
           <View style={estilos.aviso}>
             <Ionicons name="checkmark-circle" size={18} color={colores.exito} />
-            <Text style={estilos.avisoTexto}>Tu solicitud fue enviada</Text>
+            <Text style={estilos.avisoTexto}>
+              {solicitudEnviada ? 'Tu solicitud fue enviada' : 'Gracias por calificar'}
+            </Text>
           </View>
         )}
 
@@ -105,6 +115,9 @@ export default function Home() {
                 respondiendo={respondiendoId === s.id}
                 error={errorAccion?.id === s.id ? errorAccion.mensaje : null}
                 onResponder={(accion) => responder(s.id, accion)}
+                onCalificar={() =>
+                  router.push({ pathname: '/(main)/calificar/[id]', params: { id: s.id } })
+                }
               />
             ))}
           </View>
@@ -130,8 +143,8 @@ const estilos = StyleSheet.create({
     justifyContent: 'space-between',
   },
   salir: {
-    width: 40,
-    height: 40,
+    width: 44,
+    height: 44,
     borderRadius: radios.pastilla,
     backgroundColor: colores.superficie,
     alignItems: 'center',

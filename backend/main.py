@@ -7,7 +7,7 @@ import seed
 from core.config import CORS_ORIGINS
 from core.database import Base, SessionLocal, engine
 from core.errores import ErrorNegocio, manejador_errores_negocio
-from routers import auth, busqueda, eventos, solicitudes
+from routers import auth, busqueda, calificaciones, eventos, solicitudes
 
 
 @asynccontextmanager
@@ -38,6 +38,7 @@ app.include_router(auth.router)
 app.include_router(busqueda.router)
 app.include_router(eventos.router)
 app.include_router(solicitudes.router)
+app.include_router(calificaciones.router)
 
 
 @app.get("/", tags=["Salud"])

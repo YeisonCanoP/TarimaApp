@@ -28,7 +28,9 @@ def registrar(db: Session, datos: RegistroIn) -> Usuario:
     if datos.rol == Rol.ARTISTA:
         usuario.perfil_artista = PerfilArtista(**datos.perfil_artista.model_dump())
     if datos.rol == Rol.LOGISTICA:
-        usuario.perfil_logistica = PerfilLogistica(**datos.perfil_logistica.model_dump())
+        perfil = datos.perfil_logistica.model_dump()
+        perfil["servicios"] = ",".join(s.value for s in datos.perfil_logistica.servicios)
+        usuario.perfil_logistica = PerfilLogistica(**perfil)
 
     return repo_usuarios.crear(db, usuario)
 

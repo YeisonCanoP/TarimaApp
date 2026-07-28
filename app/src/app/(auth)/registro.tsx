@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Boton } from '@/components/Boton';
 import { BotonVolver } from '@/components/BotonVolver';
+import { CampoMoneda } from '@/components/CampoMoneda';
 import { CampoTexto } from '@/components/CampoTexto';
 import { Chip } from '@/components/Chip';
 import { Pantalla } from '@/components/Pantalla';
@@ -12,7 +13,7 @@ import { Tarjeta } from '@/components/Tarjeta';
 import { useAuth } from '@/hooks/useAuth';
 import { colores, espaciado, radios, tipografia } from '@/theme';
 import type { Rol, TipoArtista, TipoServicio } from '@/types';
-import { formatearMiles } from '@/utils/formato';
+import { ETIQUETA_SERVICIO } from '@/utils/formato';
 
 const ROLES: { rol: Rol; icono: keyof typeof Ionicons.glyphMap; titulo: string; descripcion: string }[] = [
   { rol: 'CLIENTE', icono: 'calendar-outline', titulo: 'Cliente', descripcion: 'Busca y contrata artistas para tus eventos' },
@@ -36,7 +37,7 @@ export default function Registro() {
   const [tipoArtista, setTipoArtista] = useState<TipoArtista>('SOLISTA');
   const [generos, setGeneros] = useState('');
   // Perfil logística
-  const [tipoServicio, setTipoServicio] = useState<TipoServicio>('SONIDO');
+  const [servicios, setServicios] = useState<TipoServicio[]>([]);
   // Compartidos entre perfiles
   const [descripcion, setDescripcion] = useState('');
   const [tarifa, setTarifa] = useState(''); // solo dígitos; se muestra formateada
@@ -53,7 +54,7 @@ export default function Registro() {
   const perfilCompleto =
     rol === 'CLIENTE' ||
     (rol === 'ARTISTA' && generos.trim() && descripcion.trim() && tarifa.length > 0) ||
-    (rol === 'LOGISTICA' && descripcion.trim() && tarifa.length > 0);
+    (rol === 'LOGISTICA' && servicios.length > 0 && descripcion.trim() && tarifa.length > 0);
 
   const enviar = () => {
     if (!rol) return;
@@ -73,7 +74,7 @@ export default function Registro() {
       }),
       ...(rol === 'LOGISTICA' && {
         perfil_logistica: {
-          tipo_servicio: tipoServicio,
+          servicios,
           descripcion: descripcion.trim(),
           tarifa_base: Number(tarifa),
         },
@@ -180,14 +181,21 @@ export default function Registro() {
 
             {rol === 'LOGISTICA' && (
               <>
-                <Text style={estilos.etiquetaGrupo}>Servicio que ofreces</Text>
+                <Text style={estilos.etiquetaGrupo}>
+                  Servicios que ofreces (puedes elegir varios)
+                </Text>
                 <View style={estilos.chips}>
                   {TIPOS_SERVICIO.map((t) => (
                     <Chip
                       key={t}
-                      texto={t === 'SONIDO' ? 'Sonido' : t === 'TRANSPORTE' ? 'Transporte' : 'Equipos'}
-                      activo={tipoServicio === t}
-                      onPress={() => setTipoServicio(t)}
+                      texto={ETIQUETA_SERVICIO[t]}
+                      activo={servicios.includes(t)}
+                      onPress={() => {
+                        setError(null);
+                        setServicios((previos) =>
+                          previos.includes(t) ? previos.filter((s) => s !== t) : [...previos, t]
+                        );
+                      }}
                     />
                   ))}
                 </View>
@@ -204,15 +212,13 @@ export default function Registro() {
                   multiline
                   numberOfLines={3}
                 />
-                <CampoTexto
+                <CampoMoneda
                   etiqueta="Tarifa base (COP)"
-                  value={formatearMiles(tarifa)}
-                  onChangeText={(v) => {
+                  valor={tarifa}
+                  onCambiar={(digitos) => {
                     setError(null);
-                    setTarifa(v.replace(/\D/g, ''));
+                    setTarifa(digitos);
                   }}
-                  placeholder="450.000"
-                  keyboardType="numeric"
                 />
               </>
             )}
@@ -282,6 +288,7 @@ const estilos = StyleSheet.create({
   },
   chips: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: espaciado.s,
   },
   error: {

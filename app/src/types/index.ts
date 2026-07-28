@@ -18,7 +18,7 @@ export interface PerfilArtista {
 
 export interface PerfilLogistica {
   id?: number;
-  tipo_servicio: TipoServicio;
+  servicios: TipoServicio[];
   descripcion: string;
   tarifa_base: number;
 }
@@ -32,6 +32,22 @@ export interface Usuario {
   foto_url: string | null;
   perfil_artista?: PerfilArtista | null;
   perfil_logistica?: PerfilLogistica | null;
+  calificacion: ResumenCalificacion;
+}
+
+export interface ResumenCalificacion {
+  promedio: number | null;
+  total: number;
+}
+
+export interface Calificacion {
+  id: number;
+  solicitud_id: number;
+  estrellas: number;
+  comentario: string | null;
+  fecha_creacion: string;
+  autor_nombre: string;
+  evento_nombre: string;
 }
 
 export interface ArtistaResultado {
@@ -42,6 +58,7 @@ export interface ArtistaResultado {
   tipo: TipoArtista;
   generos: string;
   tarifa_base: number;
+  calificacion: ResumenCalificacion;
 }
 
 export interface LogisticaResultado {
@@ -49,8 +66,9 @@ export interface LogisticaResultado {
   nombre: string;
   ciudad: string;
   foto_url: string | null;
-  tipo_servicio: TipoServicio;
+  servicios: TipoServicio[];
   tarifa_base: number;
+  calificacion: ResumenCalificacion;
 }
 
 export interface Evento {
@@ -85,4 +103,5 @@ export interface Solicitud {
   evento: EventoResumen;
   emisor: UsuarioResumen;
   receptor: UsuarioResumen;
+  puede_calificar: boolean;
 }
