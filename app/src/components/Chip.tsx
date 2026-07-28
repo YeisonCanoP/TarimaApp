@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colores, espaciado, radios, tipografia } from '@/theme';
+import { colores, espaciado, gradientes, radios, tipografia } from '@/theme';
 
 interface Props {
   texto: string;
@@ -9,39 +10,50 @@ interface Props {
 }
 
 export function Chip({ texto, activo, onPress }: Props) {
+  const etiqueta = (
+    <Text style={[estilos.texto, activo && estilos.textoActivo]}>{texto}</Text>
+  );
+
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected: !!activo }}
       onPress={onPress}
       disabled={!onPress}
-      hitSlop={4}
-      style={[estilos.chip, activo && estilos.activo]}>
-      <Text style={[estilos.texto, activo && estilos.textoActivo]}>{texto}</Text>
+      hitSlop={4}>
+      {activo ? (
+        <LinearGradient
+          colors={gradientes.marca}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={estilos.chip}>
+          {etiqueta}
+        </LinearGradient>
+      ) : (
+        <View style={[estilos.chip, estilos.inactivo]}>{etiqueta}</View>
+      )}
     </Pressable>
   );
 }
 
 const estilos = StyleSheet.create({
   chip: {
-    backgroundColor: colores.superficie,
-    borderWidth: 1,
-    borderColor: colores.borde,
     borderRadius: radios.pastilla,
     paddingHorizontal: espaciado.m,
     minHeight: 42,
     justifyContent: 'center',
   },
-  activo: {
-    backgroundColor: colores.primario,
-    borderColor: colores.primario,
+  inactivo: {
+    backgroundColor: colores.superficie,
+    borderWidth: 1,
+    borderColor: colores.borde,
   },
   texto: {
     ...tipografia.secundario,
     fontSize: 15,
   },
   textoActivo: {
-    color: colores.texto,
-    fontWeight: '600',
+    color: '#2A1503',
+    fontWeight: '700',
   },
 });

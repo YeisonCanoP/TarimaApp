@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colores } from '@/theme';
+import { colores, fuentes } from '@/theme';
 
 interface Props {
   /** 'marca' = solo las barras; 'completo' = barras + nombre */
@@ -33,7 +33,7 @@ export function LogoTarima({ variante = 'completo', escala = 1 }: Props) {
         ))}
       </View>
       {variante === 'completo' && (
-        <Text style={[estilos.nombre, { fontSize: 34 * escala }]}>
+        <Text style={[estilos.nombre, { fontSize: 30 * escala }]}>
           Tarima<Text style={{ color: colores.acento }}>.</Text>
         </Text>
       )}
@@ -52,7 +52,7 @@ const estilos = StyleSheet.create({
     alignItems: 'flex-end',
   },
   nombre: {
-    fontWeight: '800',
+    fontFamily: fuentes.display,
     color: colores.texto,
     letterSpacing: -0.5,
   },

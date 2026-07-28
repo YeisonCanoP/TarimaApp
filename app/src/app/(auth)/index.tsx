@@ -1,28 +1,40 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Boton } from '@/components/Boton';
+import { EcualizadorFondo } from '@/components/EcualizadorFondo';
 import { LogoTarima } from '@/components/LogoTarima';
 import { Pantalla } from '@/components/Pantalla';
-import { colores, espaciado, tipografia } from '@/theme';
+import { colores, espaciado, fuentes, gradientes, tipografia } from '@/theme';
 
 export default function Bienvenida() {
   const router = useRouter();
 
   return (
     <Pantalla>
-      {/* Glow cálido de escenario, detrás de todo */}
+      {/* Capas de fondo: glow de escenario + ecualizador de marca */}
       <View pointerEvents="none" style={estilos.glowNaranja} />
       <View pointerEvents="none" style={estilos.glowAmbar} />
+      <EcualizadorFondo />
 
       <View style={estilos.marca}>
-        <LogoTarima variante="marca" escala={1.6} />
+        <LogoTarima variante="marca" escala={1.4} />
+        <Text style={estilos.nombreMarca}>TARIMA</Text>
       </View>
 
       <View style={estilos.mensaje}>
         <Text style={estilos.titulo}>
-          Tu próximo toque{'\n'}empieza aquí<Text style={{ color: colores.acento }}>.</Text>
+          Tu próximo{'\n'}
+          <Text style={estilos.tituloAcento}>toque</Text>
+          {'\n'}empieza aquí
         </Text>
+        <LinearGradient
+          colors={gradientes.marca}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={estilos.subrayado}
+        />
         <Text style={estilos.eslogan}>
           Artistas, sonido, transporte y clientes de eventos de música en vivo, en un solo lugar.
         </Text>
@@ -45,24 +57,33 @@ const estilos = StyleSheet.create({
     position: 'absolute',
     top: -140,
     right: -120,
-    width: 360,
-    height: 360,
-    borderRadius: 180,
+    width: 380,
+    height: 380,
+    borderRadius: 190,
     backgroundColor: colores.primario,
-    opacity: 0.08,
+    opacity: 0.1,
   },
   glowAmbar: {
     position: 'absolute',
-    top: 40,
+    top: 60,
     right: -60,
-    width: 200,
-    height: 200,
-    borderRadius: 100,
+    width: 220,
+    height: 220,
+    borderRadius: 110,
     backgroundColor: colores.acento,
-    opacity: 0.05,
+    opacity: 0.06,
   },
   marca: {
-    marginTop: espaciado.xl,
+    marginTop: espaciado.l,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espaciado.m,
+  },
+  nombreMarca: {
+    fontFamily: fuentes.display,
+    fontSize: 18,
+    letterSpacing: 6,
+    color: colores.crema,
   },
   mensaje: {
     flex: 1,
@@ -70,11 +91,18 @@ const estilos = StyleSheet.create({
     gap: espaciado.m,
   },
   titulo: {
-    fontSize: 40,
-    lineHeight: 46,
-    fontWeight: '800',
+    fontFamily: fuentes.display,
+    fontSize: 52,
+    lineHeight: 56,
     color: colores.texto,
-    letterSpacing: -0.5,
+  },
+  tituloAcento: {
+    color: colores.primarioClaro,
+  },
+  subrayado: {
+    width: 96,
+    height: 6,
+    borderRadius: 3,
   },
   eslogan: {
     ...tipografia.secundario,

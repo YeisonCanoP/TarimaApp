@@ -1,6 +1,7 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, type ViewStyle } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 
-import { colores, radios, tipografia } from '@/theme';
+import { colores, gradientes, radios, sombraGlow, tipografia } from '@/theme';
 
 interface Props {
   titulo: string;
@@ -15,31 +16,54 @@ export function Boton({ titulo, onPress, variante = 'primario', cargando, deshab
   const esPrimario = variante === 'primario';
   const inactivo = !!cargando || !!deshabilitado;
 
+  const contenido = cargando ? (
+    <ActivityIndicator color={esPrimario ? colores.texto : colores.primario} />
+  ) : (
+    <Text
+      style={[
+        tipografia.boton,
+        esPrimario && { color: '#2A1503' },
+        !esPrimario && { color: colores.crema },
+        deshabilitado && { color: colores.textoSuave },
+      ]}>
+      {titulo}
+    </Text>
+  );
+
+  if (esPrimario && !deshabilitado) {
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ disabled: inactivo, busy: !!cargando }}
+        onPress={onPress}
+        disabled={inactivo}
+        style={({ pressed }) => [sombraGlow, pressed && { transform: [{ scale: 0.98 }] }, style]}>
+        <LinearGradient
+          colors={gradientes.marca}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={estilos.base}>
+          {contenido}
+        </LinearGradient>
+      </Pressable>
+    );
+  }
+
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ disabled: inactivo, busy: !!cargando }}
       onPress={onPress}
       disabled={inactivo}
-      style={({ pressed }) => [
-        estilos.base,
-        esPrimario ? estilos.primario : estilos.secundario,
-        pressed && !inactivo && { backgroundColor: esPrimario ? colores.primarioClaro : colores.superficie },
-        deshabilitado && !cargando && estilos.deshabilitado,
-        style,
-      ]}>
-      {cargando ? (
-        <ActivityIndicator color={esPrimario ? colores.texto : colores.primario} />
-      ) : (
-        <Text
-          style={[
-            tipografia.boton,
-            !esPrimario && { color: colores.crema },
-            deshabilitado && { color: colores.textoSuave },
-          ]}>
-          {titulo}
-        </Text>
-      )}
+      style={({ pressed }) => [style, pressed && !inactivo && { opacity: 0.85 }]}>
+      <View
+        style={[
+          estilos.base,
+          estilos.secundario,
+          deshabilitado && !cargando && estilos.deshabilitado,
+        ]}>
+        {contenido}
+      </View>
     </Pressable>
   );
 }
@@ -47,18 +71,15 @@ export function Boton({ titulo, onPress, variante = 'primario', cargando, deshab
 const estilos = StyleSheet.create({
   base: {
     borderRadius: radios.pastilla,
-    minHeight: 50,
-    paddingVertical: 14,
+    minHeight: 52,
+    paddingVertical: 15,
     paddingHorizontal: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  primario: {
-    backgroundColor: colores.primario,
-  },
   secundario: {
     backgroundColor: 'transparent',
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: colores.crema,
   },
   deshabilitado: {

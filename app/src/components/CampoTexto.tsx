@@ -56,7 +56,7 @@ const estilos = StyleSheet.create({
   },
   enfocado: {
     borderColor: colores.primarioClaro,
-    backgroundColor: '#332619',
+    backgroundColor: colores.superficieAlta,
   },
   error: {
     ...tipografia.secundario,
