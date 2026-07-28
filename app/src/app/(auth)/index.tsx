@@ -92,8 +92,9 @@ const estilos = StyleSheet.create({
   },
   titulo: {
     fontFamily: fuentes.display,
-    fontSize: 52,
-    lineHeight: 56,
+    fontSize: 38,
+    lineHeight: 48,
+    letterSpacing: -0.5,
     color: colores.texto,
   },
   tituloAcento: {

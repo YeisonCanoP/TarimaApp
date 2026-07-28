@@ -31,8 +31,8 @@ export const gradientes = {
 };
 
 export const fuentes = {
-  display: 'Syne_800ExtraBold',
-  displayMedio: 'Syne_700Bold',
+  display: 'SpaceGrotesk_700Bold',
+  displayMedio: 'SpaceGrotesk_500Medium',
 } as const;
 
 export const espaciado = {
@@ -55,20 +55,22 @@ export const radios = {
 export const tipografia = {
   display: {
     fontFamily: fuentes.display,
-    fontSize: 36,
-    lineHeight: 42,
+    fontSize: 30,
+    lineHeight: 40,
+    letterSpacing: -0.5,
     color: colores.texto,
   },
   titulo: {
     fontFamily: fuentes.display,
-    fontSize: 26,
-    lineHeight: 32,
+    fontSize: 25,
+    lineHeight: 34,
+    letterSpacing: -0.3,
     color: colores.texto,
   },
   subtitulo: {
     fontFamily: fuentes.displayMedio,
     fontSize: 18,
-    lineHeight: 24,
+    lineHeight: 26,
     color: colores.texto,
   },
   cuerpo: { fontSize: 16, fontWeight: '400' as const, color: colores.texto },

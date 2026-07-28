@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colores, espaciado } from '@/theme';
@@ -20,14 +20,15 @@ export function Pantalla({ children, scroll }: Props) {
     );
   }
 
+  // behavior="padding" también en Android: con edge-to-edge (SDK 54+) el
+  // adjustResize nativo no funciona y sin esto el teclado tapa el formulario.
   return (
     <SafeAreaView style={estilos.pantalla} edges={['top', 'bottom']}>
-      <KeyboardAvoidingView
-        style={estilos.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={estilos.flex} behavior="padding">
         <ScrollView
           contentContainerStyle={estilos.contenidoScroll}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
           showsVerticalScrollIndicator={false}>
           {children}
         </ScrollView>
@@ -51,6 +52,7 @@ const estilos = StyleSheet.create({
   contenidoScroll: {
     flexGrow: 1,
     padding: espaciado.l,
+    paddingBottom: espaciado.xxl,
     gap: espaciado.l,
   },
 });

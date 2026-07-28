@@ -8,15 +8,29 @@ Plataforma móvil que conecta **artistas**, **actores logísticos** (sonido, tra
 
 ## Ejecutar el backend
 
+La primera vez, instala las dependencias:
+
 ```bash
 cd backend
 python -m venv .venv
 .venv/Scripts/pip install -r requirements.txt     # Windows (en Linux/Mac: .venv/bin/pip)
-.venv/Scripts/python -m uvicorn main:app --host 0.0.0.0 --port 8000
+```
+
+Después, inicia el backend con:
+
+```powershell
+cd backend
+.\.venv\Scripts\python.exe -m uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
 La API queda en `http://localhost:8000` y la documentación interactiva en `http://localhost:8000/docs`.
 Al arrancar con la base vacía se cargan los datos de demo (6 perfiles del documento de la entrega). Todas las cuentas de demo usan la contraseña `demo1234` (p. ej. `daniel@tarima.co`).
+
+Si aparece el error `[WinError 10013]`, comprueba primero `http://localhost:8000/docs`: normalmente significa que el backend ya está ejecutándose en otra terminal. Para identificar el proceso que usa el puerto:
+
+```powershell
+netstat -ano | Select-String ":8000"
+```
 
 Con Docker: `docker compose up backend`.
 

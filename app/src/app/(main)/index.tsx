@@ -43,7 +43,9 @@ export default function Home() {
 
       <View style={estilos.centro}>
         <Text style={tipografia.secundario}>Hola,</Text>
-        <Text style={tipografia.display}>{usuario.nombre}</Text>
+        <Text style={tipografia.display} numberOfLines={2}>
+          {usuario.nombre}
+        </Text>
         <Text style={estilos.saludoRol}>{SALUDO_POR_ROL[usuario.rol]}</Text>
       </View>
 

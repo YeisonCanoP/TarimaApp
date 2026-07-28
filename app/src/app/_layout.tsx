@@ -1,4 +1,8 @@
-import { Syne_700Bold, Syne_800ExtraBold, useFonts } from '@expo-google-fonts/syne';
+import {
+  SpaceGrotesk_500Medium,
+  SpaceGrotesk_700Bold,
+  useFonts,
+} from '@expo-google-fonts/space-grotesk';
 import { Stack } from 'expo-router';
 import Head from 'expo-router/head';
 import { StatusBar } from 'expo-status-bar';
@@ -8,7 +12,7 @@ import { SesionProvider } from '@/context/sesion';
 import { colores } from '@/theme';
 
 export default function LayoutRaiz() {
-  const [fuentesListas] = useFonts({ Syne_700Bold, Syne_800ExtraBold });
+  const [fuentesListas] = useFonts({ SpaceGrotesk_500Medium, SpaceGrotesk_700Bold });
 
   if (!fuentesListas) return <PantallaCargando />;
 
