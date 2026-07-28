@@ -12,6 +12,7 @@ import { Tarjeta } from '@/components/Tarjeta';
 import { useAuth } from '@/hooks/useAuth';
 import { colores, espaciado, radios, tipografia } from '@/theme';
 import type { Rol, TipoArtista, TipoServicio } from '@/types';
+import { formatearMiles } from '@/utils/formato';
 
 const ROLES: { rol: Rol; icono: keyof typeof Ionicons.glyphMap; titulo: string; descripcion: string }[] = [
   { rol: 'CLIENTE', icono: 'calendar-outline', titulo: 'Cliente', descripcion: 'Busca y contrata artistas para tus eventos' },
@@ -21,9 +22,6 @@ const ROLES: { rol: Rol; icono: keyof typeof Ionicons.glyphMap; titulo: string; 
 
 const TIPOS_ARTISTA: TipoArtista[] = ['SOLISTA', 'BANDA'];
 const TIPOS_SERVICIO: TipoServicio[] = ['SONIDO', 'TRANSPORTE', 'EQUIPOS'];
-
-const formatearMiles = (digitos: string) =>
-  digitos ? Number(digitos).toLocaleString('es-CO') : '';
 
 export default function Registro() {
   const router = useRouter();

@@ -1,85 +1,200 @@
-import { LinearGradient } from 'expo-linear-gradient';
-import { StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Boton } from '@/components/Boton';
-import { EcualizadorFondo } from '@/components/EcualizadorFondo';
+import { Avatar } from '@/components/Avatar';
+import { EstadoVacio } from '@/components/EstadoVacio';
 import { LogoTarima } from '@/components/LogoTarima';
-import { Pantalla } from '@/components/Pantalla';
+import { TarjetaSolicitud } from '@/components/TarjetaSolicitud';
 import { useSesion } from '@/context/sesion';
-import { colores, espaciado, gradientes, radios, tipografia } from '@/theme';
+import { useSolicitudes } from '@/hooks/useSolicitudes';
+import { colores, espaciado, radios, tipografia } from '@/theme';
 
-const SALUDO_POR_ROL = {
-  CLIENTE: 'Encuentra el artista para tu evento',
-  ARTISTA: 'Consigue toques y coordina tu logística',
-  LOGISTICA: 'Revisa las solicitudes de tus servicios',
+const BUSQUEDA_POR_ROL = {
+  CLIENTE: { titulo: 'Buscar artistas', texto: 'Encuentra música en vivo para tu evento' },
+  ARTISTA: { titulo: 'Buscar logística', texto: 'Sonido, transporte y equipos para tus toques' },
 } as const;
 
-// Home por rol: se completa en la Fase 4 (búsqueda y solicitudes)
 export default function Home() {
+  const router = useRouter();
   const { usuario, cerrarSesion } = useSesion();
-  if (!usuario) return null;
+  const { solicitudEnviada } = useLocalSearchParams<{ solicitudEnviada?: string }>();
+  const { solicitudes, cargando, refrescando, refrescar, responder, respondiendoId, errorAccion } =
+    useSolicitudes(usuario?.id ?? 0);
 
-  const iniciales = usuario.nombre
-    .split(' ')
-    .slice(0, 2)
-    .map((p) => p[0])
-    .join('')
-    .toUpperCase();
+  if (!usuario) return null;
+  const busqueda = usuario.rol !== 'LOGISTICA' ? BUSQUEDA_POR_ROL[usuario.rol] : null;
 
   return (
-    <Pantalla>
-      <EcualizadorFondo />
+    <SafeAreaView style={estilos.pantalla} edges={['top', 'bottom']}>
+      <ScrollView
+        contentContainerStyle={estilos.contenido}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl refreshing={refrescando} onRefresh={refrescar} tintColor={colores.primario} />
+        }>
+        <View style={estilos.encabezado}>
+          <LogoTarima variante="marca" />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Cerrar sesión"
+            onPress={cerrarSesion}
+            hitSlop={8}
+            style={estilos.salir}>
+            <Ionicons name="log-out-outline" size={20} color={colores.textoSuave} />
+          </Pressable>
+        </View>
 
-      <View style={estilos.encabezado}>
-        <LogoTarima variante="marca" />
-        <LinearGradient
-          colors={gradientes.marca}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={estilos.avatar}>
-          <Text style={estilos.avatarTexto}>{iniciales}</Text>
-        </LinearGradient>
-      </View>
+        <View style={estilos.saludo}>
+          <Avatar nombre={usuario.nombre} tamano={48} />
+          <View style={estilos.saludoTexto}>
+            <Text style={tipografia.secundario}>Hola,</Text>
+            <Text style={estilos.nombre} numberOfLines={1}>
+              {usuario.nombre}
+            </Text>
+          </View>
+        </View>
 
-      <View style={estilos.centro}>
-        <Text style={tipografia.secundario}>Hola,</Text>
-        <Text style={tipografia.display} numberOfLines={2}>
-          {usuario.nombre}
+        {!!solicitudEnviada && (
+          <View style={estilos.aviso}>
+            <Ionicons name="checkmark-circle" size={18} color={colores.exito} />
+            <Text style={estilos.avisoTexto}>Tu solicitud fue enviada</Text>
+          </View>
+        )}
+
+        {busqueda && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push('/(main)/busqueda')}
+            style={({ pressed }) => [estilos.cta, pressed && { opacity: 0.9 }]}>
+            <View style={estilos.ctaIcono}>
+              <Ionicons name="search" size={22} color={colores.acento} />
+            </View>
+            <View style={estilos.ctaTexto}>
+              <Text style={estilos.ctaTitulo}>{busqueda.titulo}</Text>
+              <Text style={tipografia.secundario}>{busqueda.texto}</Text>
+            </View>
+            <Ionicons name="arrow-forward" size={20} color={colores.primarioClaro} />
+          </Pressable>
+        )}
+
+        <Text style={estilos.seccion}>
+          {usuario.rol === 'LOGISTICA' ? 'Solicitudes recibidas' : 'Mis solicitudes'}
         </Text>
-        <Text style={estilos.saludoRol}>{SALUDO_POR_ROL[usuario.rol]}</Text>
-      </View>
 
-      <Boton titulo="Cerrar sesión" variante="secundario" onPress={cerrarSesion} />
-    </Pantalla>
+        {cargando ? (
+          <ActivityIndicator color={colores.primario} style={{ marginTop: espaciado.l }} />
+        ) : solicitudes.length === 0 ? (
+          <EstadoVacio
+            icono="mail-open-outline"
+            titulo="Nada por aquí todavía"
+            texto={
+              usuario.rol === 'LOGISTICA'
+                ? 'Cuando un artista solicite tus servicios, aparecerá aquí.'
+                : 'Cuando envíes o recibas solicitudes, aparecerán aquí.'
+            }
+          />
+        ) : (
+          <View style={estilos.lista}>
+            {solicitudes.map((s) => (
+              <TarjetaSolicitud
+                key={s.id}
+                solicitud={s}
+                usuarioId={usuario.id}
+                respondiendo={respondiendoId === s.id}
+                error={errorAccion?.id === s.id ? errorAccion.mensaje : null}
+                onResponder={(accion) => responder(s.id, accion)}
+              />
+            ))}
+          </View>
+        )}
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const estilos = StyleSheet.create({
+  pantalla: {
+    flex: 1,
+    backgroundColor: colores.fondo,
+  },
+  contenido: {
+    padding: espaciado.l,
+    paddingBottom: espaciado.xxl,
+    gap: espaciado.m,
+  },
   encabezado: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  avatar: {
-    width: 44,
-    height: 44,
+  salir: {
+    width: 40,
+    height: 40,
     borderRadius: radios.pastilla,
+    backgroundColor: colores.superficie,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarTexto: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: '#2A1503',
-  },
-  centro: {
-    flex: 1,
-    justifyContent: 'center',
-    gap: espaciado.s,
-  },
-  saludoRol: {
-    ...tipografia.secundario,
-    fontSize: 16,
+  saludo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espaciado.m,
     marginTop: espaciado.s,
+  },
+  saludoTexto: {
+    flex: 1,
+  },
+  nombre: {
+    ...tipografia.titulo,
+  },
+  aviso: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espaciado.s,
+    backgroundColor: colores.superficie,
+    borderRadius: radios.m,
+    borderWidth: 1,
+    borderColor: colores.exito,
+    padding: espaciado.m,
+  },
+  avisoTexto: {
+    ...tipografia.secundario,
+    color: colores.exito,
+    fontWeight: '600',
+  },
+  cta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espaciado.m,
+    backgroundColor: colores.superficie,
+    borderWidth: 1,
+    borderColor: colores.borde,
+    borderRadius: radios.l,
+    padding: espaciado.m,
+  },
+  ctaIcono: {
+    width: 46,
+    height: 46,
+    borderRadius: radios.m,
+    backgroundColor: colores.fondo,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  ctaTexto: {
+    flex: 1,
+    gap: 2,
+  },
+  ctaTitulo: {
+    ...tipografia.subtitulo,
+    fontSize: 17,
+  },
+  seccion: {
+    ...tipografia.subtitulo,
+    marginTop: espaciado.s,
+  },
+  lista: {
+    gap: espaciado.m,
   },
 });
