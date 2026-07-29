@@ -23,6 +23,8 @@ interface Props {
   error?: string | null;
   onResponder?: (accion: AccionSolicitud) => void;
   onCalificar?: () => void;
+  /** Abre el panel para fijar el monto antes de aceptar (regla 8) */
+  onAceptar?: () => void;
   /** Abre el perfil de la contraparte, para revisar su reputación */
   onVerPerfil?: (usuarioId: number) => void;
 }
@@ -35,6 +37,7 @@ export function TarjetaSolicitud({
   error,
   onResponder,
   onCalificar,
+  onAceptar,
   onVerPerfil,
 }: Props) {
   const [confirmandoCancelar, setConfirmandoCancelar] = useState(false);
@@ -112,7 +115,7 @@ export function TarjetaSolicitud({
         <View style={estilos.acciones}>
           <Boton
             titulo="Aceptar"
-            onPress={() => onResponder('ACEPTAR')}
+            onPress={() => (onAceptar ? onAceptar() : onResponder('ACEPTAR'))}
             cargando={respondiendo}
             style={estilos.botonAccion}
           />

@@ -1,56 +1,52 @@
-# Welcome to your Expo app 👋
+# App móvil de Tarima
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplicación en React Native (Expo + TypeScript) para conectar artistas, proveedores
+de servicios y clientes de eventos de música en vivo. Está pensada para celular:
+la vista web existe solo como respaldo para demostraciones.
 
-## Get started
+Documentación general del proyecto en el [README de la raíz](../README.md).
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Ejecutar
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Escanea el código QR con **Expo Go** desde el celular. El computador y el celular
+deben estar en la misma red Wi-Fi. Si la red bloquea la comunicación entre
+dispositivos (frecuente en redes de universidades), usa el punto de acceso del
+celular o `npx expo start --tunnel`.
 
-### Other setup steps
+El backend debe estar corriendo en el mismo computador, en el puerto 8000. **No
+hay que configurar direcciones**: la app deduce dónde está el backend a partir
+del servidor de Expo, así que al cambiar de red sigue funcionando. Solo se define
+`EXPO_PUBLIC_API_URL` en `.env` si el backend está en otra parte (ver
+`.env.example`).
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Para abrirla en el navegador: `npm run web`.
 
-## Learn more
+## Organización
 
-To learn more about developing your project with Expo, look at the following resources:
+```
+src/
+├── app/              Rutas (Expo Router). Solo componen la pantalla.
+│   ├── (auth)/       Bienvenida, inicio de sesión y registro
+│   └── (main)/       Inicio, búsqueda, perfiles, solicitudes y calificaciones
+├── components/       Interfaz reutilizable (Boton, CampoTexto, Tarjeta…)
+├── hooks/            Lógica de cada pantalla (useAuth, useBusqueda…)
+├── services/api.ts   Única puerta hacia el backend
+├── context/          Sesión del usuario, guardada en el dispositivo
+├── theme/            Colores, tipografía y espaciados de la paleta Sunset
+├── types/            Tipos espejo de los esquemas del backend
+└── utils/            Formato de moneda y fechas
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Las pantallas no llaman al backend ni contienen reglas: usan hooks, y los hooks
+usan `services/api.ts`. Los colores y tamaños salen siempre de `theme/`.
 
-## Join the community
+## Comprobar antes de entregar
 
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```bash
+npx tsc --noEmit
+```

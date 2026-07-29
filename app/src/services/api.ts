@@ -1,7 +1,12 @@
 /**
  * Única puerta de la app hacia el backend.
- * La URL sale de EXPO_PUBLIC_API_URL (.env); en desarrollo local usa localhost.
+ *
+ * La dirección se deduce sola: el backend corre en el mismo computador que
+ * sirve la app, así que se reutiliza la IP del servidor de Expo (la misma del
+ * código QR). Al cambiar de red no hay que editar nada.
  */
+import Constants from 'expo-constants';
+
 import type {
   AccionSolicitud,
   ArtistaResultado,
@@ -15,7 +20,22 @@ import type {
   Usuario,
 } from '@/types';
 
-const BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000';
+const PUERTO_BACKEND = 8000;
+
+function calcularUrlBase(): string {
+  // 1. Dirección explícita: sirve para apuntar a un backend ya desplegado
+  const configurada = process.env.EXPO_PUBLIC_API_URL;
+  if (configurada) return configurada;
+
+  // 2. Desarrollo: misma máquina que sirve la app (hostUri = "192.168.1.5:8081")
+  const anfitrion = Constants.expoConfig?.hostUri?.split(':')[0];
+  if (anfitrion) return `http://${anfitrion}:${PUERTO_BACKEND}`;
+
+  // 3. Navegador sin datos de Expo
+  return `http://localhost:${PUERTO_BACKEND}`;
+}
+
+const BASE_URL = calcularUrlBase();
 
 /** Error de negocio del backend: { error: CODIGO, mensaje: texto para el usuario }. */
 export class ApiError extends Error {

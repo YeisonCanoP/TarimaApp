@@ -57,64 +57,88 @@ Todos definidos una sola vez en `app/src/theme/`. Ninguna pantalla escribe color
 
 ## Fase 0 — Estructura (30 min)
 
-- [ ] `git init` + `.gitignore` (Python, Node, Expo, SQLite)
-- [ ] Carpetas `backend/` y `app/`
-- [ ] `backend/requirements.txt`: fastapi, uvicorn, sqlalchemy, pydantic
-- [ ] App Expo: `npx create-expo-app app -t` (TypeScript + Expo Router)
-- [ ] `docker-compose.yml` + `backend/Dockerfile`
+- [x] `git init` + `.gitignore` (Python, Node, Expo, SQLite)
+- [x] Carpetas `backend/` y `app/`
+- [x] `backend/requirements.txt`: fastapi, uvicorn, sqlalchemy, pydantic
+- [x] App Expo: `npx create-expo-app app -t` (TypeScript + Expo Router)
+- [x] `docker-compose.yml` + `backend/Dockerfile`
 
 **Listo cuando**: `docker compose up backend` responde en `http://localhost:8000/docs`.
 
 ## Fase 1 — Backend completo (~3 h)
 
-- [ ] `core/`: config (env vars), database, manejador de errores de negocio
-- [ ] `models/`: enums + 5 tablas
-- [ ] `schemas/`: DTOs de entrada/salida por recurso
-- [ ] `repositories/`: usuarios, eventos, solicitudes (solo consultas)
-- [ ] `services/`: auth, búsqueda, solicitudes (reglas 1–8)
-- [ ] `routers/`:
+- [x] `core/`: config (env vars), database, manejador de errores de negocio
+- [x] `models/`: enums + 5 tablas
+- [x] `schemas/`: DTOs de entrada/salida por recurso
+- [x] `repositories/`: usuarios, eventos, solicitudes (solo consultas)
+- [x] `services/`: auth, búsqueda, solicitudes (reglas 1–8)
+- [x] `routers/`:
   - `POST /auth/registro` · `POST /auth/login`
   - `GET /artistas?genero=&ciudad=&tipo=&q=` · `GET /logistica?tipo_servicio=&ciudad=&q=`
   - `GET /perfiles/{usuario_id}`
   - `POST /eventos` · `GET /eventos?cliente_id=`
   - `POST /solicitudes` · `GET /solicitudes?usuario_id=` · `PATCH /solicitudes/{id}`
-- [ ] `seed.py`: los 6 perfiles del documento (Daniel, Valeria, Andrés, Carolina, Juan Pablo, Marcela) + evento "Boda de Juan Pablo" con cadena de solicitudes (cliente→artista ACEPTADA, artista→sonidista PENDIENTE)
-- [ ] Probar en Swagger: login, búsqueda con filtros, crear solicitud, regla de agenda (debe dar 409)
+- [x] `seed.py`: los 6 perfiles del documento (Daniel, Valeria, Andrés, Carolina, Juan Pablo, Marcela) + evento "Boda de Juan Pablo" con cadena de solicitudes (cliente→artista ACEPTADA, artista→sonidista PENDIENTE)
+- [x] Probar en Swagger: login, búsqueda con filtros, crear solicitud, regla de agenda (debe dar 409)
 
 **Listo cuando**: todo el flujo del storyboard de Daniel se puede ejecutar desde `/docs`.
 
 ## Fase 2 — Base de la app (~1.5 h)
 
-- [ ] `src/theme/`: tokens de la paleta Sunset + espaciados + tipografía
-- [ ] `src/services/api.ts`: cliente fetch con `EXPO_PUBLIC_API_URL` y manejo del formato de error
-- [ ] `src/context/sesion.tsx`: usuario en AsyncStorage, `useSesion()`
-- [ ] Grupos de rutas `(auth)` / `(main)` con redirección según sesión
-- [ ] Componentes base: `Boton`, `CampoTexto`, `Tarjeta`, `Chip`
+- [x] `src/theme/`: tokens de la paleta Sunset + espaciados + tipografía
+- [x] `src/services/api.ts`: cliente fetch que deduce la dirección del backend y maneja el formato de error
+- [x] `src/context/sesion.tsx`: usuario en AsyncStorage, `useSesion()`
+- [x] Grupos de rutas `(auth)` / `(main)` con redirección según sesión
+- [x] Componentes base: `Boton`, `CampoTexto`, `Tarjeta`, `Chip`
 
 **Listo cuando**: la app abre en Expo Go con la pantalla de bienvenida tematizada.
 
 ## Fase 3 — Autenticación (~1.5 h)
 
-- [ ] Bienvenida: logo + "Iniciar sesión" / "Registrarse"
-- [ ] Registro: datos básicos + selector visual de rol (3 tarjetas); si artista/logística, campos del perfil
-- [ ] Login contra el backend, guardado de sesión, redirección al home por rol
+- [x] Bienvenida: logo + "Iniciar sesión" / "Registrarse"
+- [x] Registro: datos básicos + selector visual de rol (3 tarjetas); si artista/logística, campos del perfil
+- [x] Login contra el backend, guardado de sesión, redirección al home por rol
 
 **Listo cuando**: puedo registrarme como cada rol y entrar al home correspondiente.
 
 ## Fase 4 — Búsqueda y detalle (~2 h)
 
-- [ ] Home por rol: cliente ve búsqueda de artistas; artista ve búsqueda de logística + sus solicitudes; logística ve sus solicitudes recibidas
-- [ ] Pantalla de búsqueda: barra de texto + chips de filtro + lista de tarjetas (foto, nombre, género/servicio, tarifa, ciudad)
-- [ ] Detalle de perfil: información completa + botón "Solicitar" (abre formulario simple de solicitud)
-- [ ] Estados vacíos y de carga con la paleta
+- [x] Home por rol: cliente ve búsqueda de artistas; artista ve búsqueda de logística + sus solicitudes; logística ve sus solicitudes recibidas
+- [x] Pantalla de búsqueda: barra de texto + chips de filtro + lista de tarjetas (foto, nombre, género/servicio, tarifa, ciudad)
+- [x] Detalle de perfil: información completa + botón "Solicitar" (abre formulario simple de solicitud)
+- [x] Estados vacíos y de carga con la paleta
 
 **Listo cuando**: el flujo Juan Pablo (buscar → comparar → ver perfil → solicitar) funciona de punta a punta contra el backend.
 
-## Fase 5 — Demo y despliegue (~1.5 h)
+## Fase 5 — Despliegue público (fuera de alcance)
+
+Se descartó: la demo se hace en vivo con el código QR de Expo Go, con todos
+los celulares en la misma red (o en un punto de acceso compartido). El
+despliegue solo haría falta para probar la app desde otra red sin el equipo
+de desarrollo presente.
 
 - [ ] Build web: `app/Dockerfile` multi-stage (expo export → nginx), servicio `web` en compose
 - [ ] Deploy del backend en Render con el Dockerfile
 - [ ] Probar la app en Expo Go apuntando a la URL de Render
-- [ ] Pulido final: íconos, splash, revisión visual contra el prototipo del documento
+- [x] Pulido final: íconos, splash, revisión visual contra el prototipo del documento
 
 **Listo cuando**: la demo corre desde cualquier celular con la URL pública, y hay plan B en navegador.
+
+---
+
+## Trabajo adicional al plan
+
+Después de la Fase 4 se agregaron, a partir de la revisión del documento de la
+entrega y de pruebas de uso:
+
+- [x] **Calificaciones**: reseñas sobre trabajos completados, con promedio en los
+  perfiles y en los resultados de búsqueda. Es el punto de contacto que aparece
+  en los seis mapas de experiencia del documento.
+- [x] **Ciclo completo de la solicitud**: marcar como realizada y cancelar, no
+  solo aceptar o rechazar.
+- [x] **Varios servicios por proveedor**: Carolina ofrece equipos y transporte,
+  como dice su perfil en el documento.
+- [x] **Pantalla de perfil propio** y menú de opciones con cierre de sesión.
+- [x] **Selector de fecha nativo** en lugar de escribir la fecha a mano.
+- [x] **Revisión de experiencia**: manejo del teclado en Android, áreas táctiles
+  de 44 px, textos sin jerga y agrupación del inicio por estado de la solicitud.

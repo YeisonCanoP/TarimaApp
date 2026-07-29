@@ -16,6 +16,7 @@ import { Avatar } from '@/components/Avatar';
 import { EstadoVacio } from '@/components/EstadoVacio';
 import { LogoTarima } from '@/components/LogoTarima';
 import { MenuOpciones } from '@/components/MenuOpciones';
+import { PanelAceptar } from '@/components/PanelAceptar';
 import { TarjetaSolicitud } from '@/components/TarjetaSolicitud';
 import { useSesion } from '@/context/sesion';
 import { useSolicitudes } from '@/hooks/useSolicitudes';
@@ -46,6 +47,8 @@ export default function Home() {
   const { solicitudes, cargando, refrescando, refrescar, responder, respondiendoId, errorAccion } =
     useSolicitudes(usuario?.id ?? 0);
   const [menuAbierto, setMenuAbierto] = useState(false);
+  // Solicitud que se está aceptando: el monto se confirma en un panel aparte
+  const [aceptando, setAceptando] = useState<Solicitud | null>(null);
 
   if (!usuario) return null;
   const presentacion = PRESENTACION[usuario.rol];
@@ -70,6 +73,7 @@ export default function Home() {
       onResponder={(accion) => responder(s.id, accion)}
       onCalificar={() => router.push({ pathname: '/(main)/calificar/[id]', params: { id: s.id } })}
       onVerPerfil={(id) => router.push({ pathname: '/(main)/perfil/[id]', params: { id } })}
+      onAceptar={() => setAceptando(s)}
     />
   );
 
@@ -186,6 +190,20 @@ export default function Home() {
           </>
         )}
       </ScrollView>
+
+      {aceptando && (
+        <PanelAceptar
+          key={aceptando.id}
+          solicitud={aceptando}
+          enviando={respondiendoId === aceptando.id}
+          onCerrar={() => setAceptando(null)}
+          onConfirmar={(monto) => {
+            const id = aceptando.id;
+            setAceptando(null);
+            responder(id, 'ACEPTAR', monto ? Number(monto) : undefined);
+          }}
+        />
+      )}
 
       <MenuOpciones
         visible={menuAbierto}

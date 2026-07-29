@@ -29,11 +29,11 @@ export function useSolicitudes(usuarioId: number) {
     setRefrescando(false);
   };
 
-  const responder = async (solicitudId: number, accion: AccionSolicitud) => {
+  const responder = async (solicitudId: number, accion: AccionSolicitud, monto?: number) => {
     setErrorAccion(null);
     setRespondiendoId(solicitudId);
     try {
-      const actualizada = await api.responderSolicitud(solicitudId, usuarioId, accion);
+      const actualizada = await api.responderSolicitud(solicitudId, usuarioId, accion, monto);
       setSolicitudes((previas) => previas.map((s) => (s.id === actualizada.id ? actualizada : s)));
     } catch (e) {
       setErrorAccion({
